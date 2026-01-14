@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model base_info_customer {
+  id                  BigInt                @id @default(autoincrement())
+  name                String?               @db.VarChar(255)
+  department_name     String?               @db.VarChar(255)
+  customer_name       String?               @db.VarChar(255)
+  account_number      String?               @db.VarChar(255)
+  address             String?               @db.VarChar(255)
+  business_number     String?               @db.VarChar(255)
+  contact             String?               @db.VarChar(255)
+  division            String?               @db.VarChar(255)
+  fax                 String?               @db.VarChar(255)
+  manager             String?               @db.VarChar(255)
+  phone_number        String?               @db.VarChar(255)
+  position            String?               @db.VarChar(255)
+  representative_name String?               @db.VarChar(255)
+  is_active           Int?                  @db.TinyInt
+  process_work_report process_work_report[]
+  store_info          store_info[]
+}
+
+model base_info_product_manage {
+  id                  BigInt                @id @default(autoincrement())
+  department_name     String?               @db.VarChar(255)
+  insulation_grade    String?               @db.VarChar(255)
+  product_name        String?               @db.VarChar(255)
+  project_id          String?               @db.VarChar(255)
+  rated_battle        Int?
+  rated_capacity      Int?
+  rated_voltage       Int?
+  unit                String?               @db.VarChar(255)
+  created_at          DateTime?             @db.Date
+  updated_at          DateTime?             @db.Date
+  process_work_plan   process_work_plan[]
+  process_work_report process_work_report[]
+  process_work_status process_work_status[]
+  store_info          store_info[]
+}
+
+model electro_energy {
+  created_at    DateTime? @db.Date
+  power_predict Float?
+  power_usage   Float?
+  r2value       Float?
+  id            BigInt    @id @default(autoincrement())
+  facility_name String?   @db.VarChar(255)
+  process_name  String?   @db.VarChar(255)
+  remark        String?   @db.VarChar(255)
+}
+
+model monitoring_kpi {
+  after_value   Float
+  before_value  Float
+  current_value Float
+  id            BigInt @id @default(autoincrement())
+  kpi           String @db.VarChar(255)
+  remark        String @db.VarChar(255)
+  type          String @db.VarChar(255)
+  unit          String @db.VarChar(255)
+  weight        String @db.VarChar(255)
+}
+
+model process_sop {
+  revision_date    DateTime?          @db.Date
+  id               BigInt             @id @default(autoincrement())
+  process          String?            @db.VarChar(255)
+  remark           String?            @db.VarChar(255)
+  status           String?            @db.VarChar(255)
+  version          String?            @db.VarChar(255)
+  work_content     String?            @db.VarChar(255)
+  work_name        String?            @db.VarChar(255)
+  process_sop_file process_sop_file[]
+}
+
+model process_sop_file {
+  id          BigInt       @id @default(autoincrement())
+  sop_id      BigInt?
+  file_name   String?      @db.VarChar(255)
+  process_sop process_sop? @relation(fields: [sop_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKk1asdl5rxo4vn079b5677t32i")
+
+  @@index([sop_id], map: "FKk1asdl5rxo4vn079b5677t32i")
+}
+
+model process_work_plan {
+  id                                                    BigInt                    @id @default(autoincrement())
+  product_id                                            BigInt?
+  user_id                                               Int?
+  manager_id                                            Int?
+  work_content                                          String?                   @db.VarChar(255)
+  remark                                                String?                   @db.VarChar(255)
+  system_user_process_work_plan_user_idTosystem_user    system_user?              @relation("process_work_plan_user_idTosystem_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK2y4aana9jve8yg24hgvliwp26")
+  base_info_product_manage                              base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKn0l2oqpd573tsmgoc73pft37o")
+  system_user_process_work_plan_manager_idTosystem_user system_user?              @relation("process_work_plan_manager_idTosystem_user", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKnq85uve2o5h9w4f5qkbx4hi1u")
+  process_work_plan_file                                process_work_plan_file[]
+
+  @@index([user_id], map: "FK2y4aana9jve8yg24hgvliwp26")
+  @@index([product_id], map: "FKn0l2oqpd573tsmgoc73pft37o")
+  @@index([manager_id], map: "FKnq85uve2o5h9w4f5qkbx4hi1u")
+}
+
+model process_work_plan_file {
+  id                BigInt             @id @default(autoincrement())
+  work_plan_id      BigInt?
+  file_name         String?            @db.VarChar(255)
+  created_at        DateTime?          @db.Date
+  process_work_plan process_work_plan? @relation(fields: [work_plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK6dht1a8fddedb8hq72n0fk4sr")
+
+  @@index([work_plan_id], map: "FK6dht1a8fddedb8hq72n0fk4sr")
+}
+
+model process_work_report {
+  id                       BigInt                    @id @default(autoincrement())
+  user_id                  Int?
+  product_id               BigInt?
+  customer_id              BigInt?
+  work_type                String?                   @db.VarChar(255)
+  work_content             String?                   @db.VarChar(255)
+  state                    String?                   @db.VarChar(255)
+  work_date                DateTime?                 @db.Date
+  start_time               String?                   @db.VarChar(255)
+  end_time                 String?                   @db.VarChar(255)
+  end_date                 DateTime?                 @db.Date
+  start_date               DateTime?                 @db.Date
+  base_info_customer       base_info_customer?       @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK4v7b5rrkiupedpg0woihp82oj")
+  base_info_product_manage base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKdrb80ge5x1rn0tf9sfnxl732y")
+  system_user              system_user?              @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKetjb5ed5hjk8htdgyorrmuwbv")
+
+  @@index([customer_id], map: "FK4v7b5rrkiupedpg0woihp82oj")
+  @@index([product_id], map: "FKdrb80ge5x1rn0tf9sfnxl732y")
+  @@index([user_id], map: "FKetjb5ed5hjk8htdgyorrmuwbv")
+}
+
+model store_info {
+  id                       BigInt                   @id @default(autoincrement())
+  product_id               BigInt
+  customer_id              BigInt
+  received_date            String                   @db.VarChar(255)
+  expected_delivery_date   DateTime?                @db.Date
+  last_repair_date         DateTime?                @db.Date
+  store_date               DateTime?                @db.Date
+  stocking_reason          String?                  @db.VarChar(255)
+  remark                   String?                  @db.VarChar(255)
+  amount                   Int
+  business_type            String?                  @db.VarChar(255)
+  frequency                Int?
+  insulation_grade         String?                  @db.VarChar(255)
+  manufacture_date         String?                  @db.VarChar(255)
+  product_name             String                   @db.VarChar(255)
+  rated_capacity           Int?
+  rated_current            Int?
+  rated_voltage            Int?
+  re_store                 String                   @db.VarChar(255)
+  rolling_speed            Int?
+  serial_number            String?                  @db.VarChar(255)
+  unit                     String                   @db.VarChar(255)
+  base_info_customer       base_info_customer       @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK8eu4sgy0b8ykae3c9u64nwhhq")
+  base_info_product_manage base_info_product_manage @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKc0kij7od94ec7rvx9fhhdh48n")
+
+  @@index([customer_id], map: "FK8eu4sgy0b8ykae3c9u64nwhhq")
+  @@index([product_id], map: "FKc0kij7od94ec7rvx9fhhdh48n")
+}
+
+model system_department {
+  id              Int           @id @default(autoincrement())
+  is_used         Int?          @db.TinyInt
+  department_name String        @db.VarChar(255)
+  system_user     system_user[]
+}
+
+model system_group {
+  id                       Int                        @id @default(autoincrement())
+  is_used                  Int?                       @db.TinyInt
+  group_name               String                     @db.VarChar(255)
+  system_module_group_role system_module_group_role[]
+  system_user              system_user[]
+}
+
+model system_module {
+  id                          Int                           @id @default(autoincrement())
+  is_used                     Int?                          @db.TinyInt
+  module_name                 String                        @db.VarChar(255)
+  system_module_group_role    system_module_group_role[]
+  system_module_personal_role system_module_personal_role[]
+}
+
+model system_module_group_role {
+  create_role   Int?           @db.TinyInt
+  delete_role   Int?           @db.TinyInt
+  group_id      Int?
+  id            Int            @id @default(autoincrement())
+  master_mode   Int?           @db.TinyInt
+  module_id     Int?
+  read_role     Int?           @db.TinyInt
+  update_role   Int?           @db.TinyInt
+  system_group  system_group?  @relation(fields: [group_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK8jqejsd4eqhnw5808kc0mwxxi")
+  system_module system_module? @relation(fields: [module_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKqxcntbmnhe46q665dj9o58p3d")
+
+  @@index([group_id], map: "FK8jqejsd4eqhnw5808kc0mwxxi")
+  @@index([module_id], map: "FKqxcntbmnhe46q665dj9o58p3d")
+}
+
+model system_module_personal_role {
+  id            Int            @id @default(autoincrement())
+  is_hidden     Int?           @db.TinyInt
+  module_id     Int?
+  user_id       Int?
+  system_user   system_user?   @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKrprlrl6mciy1vgmtqjptu9dnn")
+  system_module system_module? @relation(fields: [module_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKsv1takvve4c1yjwy9cdby31n4")
+
+  @@index([user_id], map: "FKrprlrl6mciy1vgmtqjptu9dnn")
+  @@index([module_id], map: "FKsv1takvve4c1yjwy9cdby31n4")
+}
+
+model system_position {
+  id            Int           @id @default(autoincrement())
+  is_used       Int?          @db.TinyInt
+  position_name String        @db.VarChar(255)
+  system_user   system_user[]
+}
+
+model system_user {
+  id                                                          Int                           @id @default(autoincrement())
+  user_name                                                   String?                       @db.VarChar(255)
+  email                                                       String?                       @db.VarChar(255)
+  password                                                    String?                       @db.VarChar(255)
+  department_id                                               Int?
+  group_id                                                    Int?
+  position_id                                                 Int?
+  address                                                     String?                       @db.Text
+  phone                                                       String?                       @db.VarChar(255)
+  hire_date                                                   DateTime?                     @db.Date
+  social_security_number                                      String?                       @db.VarChar(255)
+  created_at                                                  DateTime?                     @db.DateTime(6)
+  updated_at                                                  DateTime?                     @db.DateTime(6)
+  is_used                                                     Int?                          @db.TinyInt
+  is_hidden                                                   Int?                          @db.TinyInt
+  process_work_plan_process_work_plan_user_idTosystem_user    process_work_plan[]           @relation("process_work_plan_user_idTosystem_user")
+  process_work_plan_process_work_plan_manager_idTosystem_user process_work_plan[]           @relation("process_work_plan_manager_idTosystem_user")
+  process_work_report                                         process_work_report[]
+  process_work_status                                         process_work_status[]
+  system_module_personal_role                                 system_module_personal_role[]
+  system_position                                             system_position?              @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK9yxd7so88sk7yty72c11lcjao")
+  system_group                                                system_group?                 @relation(fields: [group_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKci3w49d7xdi0xpiu5j7xn9js5")
+  system_department                                           system_department?            @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKqqbhs89vt8v69j4sjjshsx12a")
+  system_user_login_history                                   system_user_login_history[]
+  system_user_security                                        system_user_security[]
+
+  @@index([position_id], map: "FK9yxd7so88sk7yty72c11lcjao")
+  @@index([group_id], map: "FKci3w49d7xdi0xpiu5j7xn9js5")
+  @@index([department_id], map: "FKqqbhs89vt8v69j4sjjshsx12a")
+}
+
+model system_user_login_history {
+  id            Int          @id @default(autoincrement())
+  success_login Int?         @db.TinyInt
+  user_id       Int?
+  login_date    DateTime?    @db.DateTime(6)
+  login_ip      String?      @db.VarChar(255)
+  system_user   system_user? @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK2ptxfew6i53luu22yh7gtlb5c")
+
+  @@index([user_id], map: "FK2ptxfew6i53luu22yh7gtlb5c")
+}
+
+model system_user_security {
+  fail_count          Int?
+  fail_possible_cycle Int?
+  id                  Int          @id @default(autoincrement())
+  is_used             Int?         @db.TinyInt
+  pw_change_cycle     Int?
+  pw_change_date      DateTime?    @db.Date
+  user_id             Int?
+  system_user         system_user? @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKhjefhljhlcq6oc6oohh42r2kq")
+
+  @@index([user_id], map: "FKhjefhljhlcq6oc6oohh42r2kq")
+}
+
+model system_user_token {
+  id       Int       @id @default(autoincrement())
+  user_id  Int?
+  login_at DateTime? @db.DateTime(6)
+  token    String?   @db.VarChar(255)
+}
+
+model v_user_yearly_login_counts {
+  apr     Decimal? @db.Decimal(38, 2)
+  aug     Decimal? @db.Decimal(38, 2)
+  decem   Decimal? @db.Decimal(38, 2)
+  feb     Decimal? @db.Decimal(38, 2)
+  jan     Decimal? @db.Decimal(38, 2)
+  jul     Decimal? @db.Decimal(38, 2)
+  jun     Decimal? @db.Decimal(38, 2)
+  mar     Decimal? @db.Decimal(38, 2)
+  may     Decimal? @db.Decimal(38, 2)
+  nov     Decimal? @db.Decimal(38, 2)
+  oct     Decimal? @db.Decimal(38, 2)
+  sep     Decimal? @db.Decimal(38, 2)
+  user_id Int
+  year    Int
+
+  @@id([user_id, year])
+}
+
+model process_work_status {
+  id                       BigInt                    @id @default(autoincrement())
+  created_at               DateTime?                 @db.Date
+  process                  String?                   @db.VarChar(255)
+  remark                   String?                   @db.VarChar(255)
+  status                   String?                   @db.VarChar(255)
+  product_id               BigInt?
+  user_id                  Int?
+  work_date                DateTime?                 @db.Date
+  base_info_product_manage base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKal3j4rsv9cmuy5wbyh525ptiw")
+  system_user              system_user?              @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKeqqs0gsgv2ldaicu6bqj0w2b2")
+
+  @@index([product_id], map: "FKal3j4rsv9cmuy5wbyh525ptiw")
+  @@index([user_id], map: "FKeqqs0gsgv2ldaicu6bqj0w2b2")
+}
