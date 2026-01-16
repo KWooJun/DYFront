@@ -1,16 +1,15 @@
-import MyButton from "@/components/atoms/buttons/myButton";
-import MyDatepicker from "@/components/atoms/input/myDatepicker";
-import MySelect from "@/components/atoms/input/mySelect";
+"use client";
+
+import MyDatepicker from "./input/myDatepicker";
+import MySelect from "./input/mySelect";
 import { useAlert } from "@/hooks/useAlert";
-import { useTableActions } from "@/hooks/usePageAction";
 import { Search, RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function MyFilter({
   filterOptions,
   onSearch,
   initialValues = {},
-  pageId,
 }) {
   const [filters, setFilters] = useState(initialValues);
   const [startDate, setStartDate] = useState(
@@ -24,29 +23,6 @@ export default function MyFilter({
     initialValues.monthPeriod?.endMonth || ""
   );
   const { showWarning } = useAlert();
-
-  const { handleFirstSelect } = useTableActions({
-    pageId: pageId,
-  });
-
-  useEffect(() => {
-    // 초기 마운트 시에만 initialValues 적용
-    if (Object.keys(filters).length === 0) {
-      setFilters(initialValues);
-      if (initialValues.period) {
-        setStartDate(
-          initialValues.period.startDate
-            ? new Date(initialValues.period.startDate)
-            : null
-        );
-        setEndDate(
-          initialValues.period.endDate
-            ? new Date(initialValues.period.endDate)
-            : null
-        );
-      }
-    }
-  }, [initialValues, filters]);
 
   const handleChange = (id, value, filterType, option) => {
     setFilters((prev) => ({ ...prev, [id]: value }));
@@ -137,7 +113,6 @@ export default function MyFilter({
         client: clientFilters,
         server: serverFilters,
       });
-      handleFirstSelect();
     } catch (error) {
       console.error("Search failed: ", error);
     }
@@ -166,7 +141,6 @@ export default function MyFilter({
         client: clientFilters,
         server: serverFilters,
       });
-      handleFirstSelect();
     } catch (error) {
       console.error("Reset search failed: ", error);
     }
@@ -202,7 +176,7 @@ export default function MyFilter({
               }
             }}
             placeholder={option.placeholder || "입력"}
-            className="bg-gray-50 min-w-28 p-1 rounded border-1 border-gray-200 text-sm pl-3 text-gray-500 focus:outline-orange-400 focus:bg-orange-100"
+            className="bg-gray-50 min-w-28 p-1 rounded border border-gray-200 text-sm pl-3 text-gray-500 focus:outline-orange-400 focus:bg-orange-100"
           />
         );
 
@@ -293,7 +267,7 @@ export default function MyFilter({
   };
 
   return (
-    <div className="flex w-full items-center gap-4 rounded-lg rounded-tr-sm bg-white pr-4 py-2 drop-shadow-sm hover:drop-shadow-primary-500 border border-primary-300 relative z-40">
+    <div className="flex w-full items-center gap-4 rounded-lg rounded-tr-sm bg-white pr-4 py-2 drop-shadow-sm hover:drop-shadow-blue-500 border border-blue-300 relative z-40">
       <div className="grid grid-cols-8 2xl:grid-cols-10 gap-x-8 gap-y-4 w-312 2xl:w-390">
         {filterOptions.map((option, idx) => {
           const isFirstIn8Col = idx % 8 === 0;
@@ -319,10 +293,6 @@ export default function MyFilter({
       </div>
 
       <div className="ml-auto flex gap-2 items-center">
-        {/* <MyButton onClick={handleReset}>
-         
-        </MyButton> */}
-
         <button
           onClick={handleSearch}
           className="relative text-xs font-medium
@@ -331,7 +301,7 @@ export default function MyFilter({
         focus:outline-none focus:ring-2 focus:ring-offset-2
         shadow-sm hover:shadow-md
         hover:-translate-y-0.5
-        hover:cursor-pointer bg-linear-to-r from-primary-400 to-primary-600 p-2 rounded-full text-white"
+        hover:cursor-pointer bg-linear-to-r from-blue-400 to-blue-600 p-2 rounded-full text-white"
         >
           <Search />
         </button>

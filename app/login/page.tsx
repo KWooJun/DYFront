@@ -33,15 +33,15 @@ export default function Page() {
         <div className="absolute inset-0 h-fit my-auto ml-12 w-125">
           <div className="text-5xl text-gray-200 font-bold">제이티아이</div>
           <div className="text-5xl text-gray-200 font-bold">
-            산업용 회전기기 전문기업
+            제이티아이에관한내용
           </div>
-          <div className="text-md text-gray-400 mt-4">
+          <div className="text-md text-cyan-100 mt-4">
             제이티아이는 산업용 회전기기 전문 제작 및 수리 기업으로서, 체계적인
             생산 관리와 효율적인 운영을 통해 고객사의 경쟁력 향상에 기여하고
             있습니다.
           </div>
 
-          <div className="text-md text-gray-400 mt-4">
+          <div className="text-md text-cyan-100 mt-4">
             전동기, 발전기, 감속기, 송풍기 등 산업용 회전기기 제작부터
             철도차량부품 수리까지 전체 생산 공정을 본 시스템으로 추적 관리하며,
             품질 문서화를 통해 안정적이고 체계적인 생산 운영을 지원합니다.

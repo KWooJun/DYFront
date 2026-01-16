@@ -1,24 +1,24 @@
-import { base_info_customer } from "@/generated/client";
+import { base_info_customer } from "@/generated/prisma/client";
 import { prisma } from "@/libs/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 // GET
 export async function GET(request: NextRequest) {
   try {
-    console.log("API 호출 시작");
     const searchParams = request.nextUrl.searchParams;
     const id = searchParams.get("id");
-
     if (id) {
-      // 단일 고객사 조회
-      console.log("단일 고객사 조회:", id);
       const customer = await prisma.base_info_customer.findUnique({
-        where: { id: BigInt(id) },
+        where: {
+          id: BigInt(id),
+        },
+        include: {
+          managers: true,
+        },
       });
-
       if (!customer) {
         return NextResponse.json(
-          { error: "고객사을 찾을 수 없습니다." },
+          { error: "고객사를 찾을 수 없습니다." },
           { status: 404 }
         );
       }
@@ -26,22 +26,26 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         ...customer,
         id: customer.id.toString(),
+        managers:
+          customer.managers?.map((manager) => ({
+            ...manager,
+            id: manager.id.toString(),
+            customer_id: manager.customer_id.toString(),
+          })) || [],
       });
-    } else {
-      // 전체 고객사 목록 조회
-      console.log("전체 고객사 목록 조회 시작");
-      const customers = await prisma.base_info_customer.findMany({
-        orderBy: { id: "desc" },
-      });
-      console.log("조회된 고객사 수:", customers.length);
-
-      return NextResponse.json(
-        customers.map((customer: base_info_customer) => ({
-          ...customer,
-          id: customer.id.toString(),
-        }))
-      );
     }
+
+    // id가 없으면 전체 고객사 목록 조회
+    const customers = await prisma.base_info_customer.findMany({
+      where: { is_exist: 1 },
+      orderBy: { id: "desc" },
+    });
+    return NextResponse.json(
+      customers.map((customer: base_info_customer) => ({
+        ...customer,
+        id: customer.id.toString(),
+      }))
+    );
   } catch (error) {
     console.error("고객사 조회 오류 상세:", error);
     console.error(
@@ -58,27 +62,38 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST - 새 고객사 생성
+// POST
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const { managers, ...customerData } = body;
 
     const newCustomer = await prisma.base_info_customer.create({
       data: {
-        account_number: body.account_number,
-        address: body.address,
-        business_number: body.business_number,
-        contact: body.contact,
-        customer_name: body.customer_name,
-        department_name: body.department_name,
-        division: body.division,
-        fax: body.fax,
-        manager: body.manager,
-        name: body.name,
-        phone_number: body.phone_number,
-        position: body.position,
-        representative_name: body.representative_name,
-        is_active: body.is_active ?? 1,
+        account_number: customerData.account_number,
+        address: customerData.address,
+        business_number: customerData.business_number,
+        contact: customerData.contact,
+        customer_name: customerData.customer_name,
+        representative_name: customerData.representative_name,
+        fax: customerData.fax,
+        is_active: customerData.is_active ? 1 : 0,
+        ...(managers &&
+          managers.length > 0 && {
+            managers: {
+              create: managers.map((manager: any) => ({
+                name: manager.name,
+                department_name: manager.department_name,
+                position: manager.position,
+                phone_number: manager.phone_number,
+                email: manager.email,
+                role: manager.role,
+              })),
+            },
+          }),
+      },
+      include: {
+        managers: true,
       },
     });
 
@@ -86,23 +101,32 @@ export async function POST(request: NextRequest) {
       {
         ...newCustomer,
         id: newCustomer.id.toString(),
+        managers:
+          newCustomer.managers?.map((manager) => ({
+            ...manager,
+            id: manager.id.toString(),
+            customer_id: manager.customer_id.toString(),
+          })) || [],
       },
       { status: 201 }
     );
   } catch (error) {
     console.error("고객사 생성 오류:", error);
     return NextResponse.json(
-      { error: "고객사 생성에 실패했습니다." },
+      {
+        error: "고객사 생성에 실패했습니다.",
+        details: error instanceof Error ? error.message : String(error),
+      },
       { status: 500 }
     );
   }
 }
 
-// PUT - 고객사 정보 수정
+// PUT
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, ...updateData } = body;
+    const { id, managers, ...customerData } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -113,12 +137,45 @@ export async function PUT(request: NextRequest) {
 
     const updatedCustomer = await prisma.base_info_customer.update({
       where: { id: BigInt(id) },
-      data: updateData,
+      data: {
+        account_number: customerData.account_number,
+        address: customerData.address,
+        business_number: customerData.business_number,
+        contact: customerData.contact,
+        customer_name: customerData.customer_name,
+        representative_name: customerData.representative_name,
+        fax: customerData.fax,
+        is_active: customerData.is_active ? 1 : 0,
+        ...(managers && {
+          managers: {
+            deleteMany: {},
+            ...(managers.length > 0 && {
+              create: managers.map((manager: any) => ({
+                name: manager.name,
+                department_name: manager.department_name,
+                position: manager.position,
+                phone_number: manager.phone_number,
+                email: manager.email,
+                role: manager.role,
+              })),
+            }),
+          },
+        }),
+      },
+      include: {
+        managers: true,
+      },
     });
 
     return NextResponse.json({
       ...updatedCustomer,
       id: updatedCustomer.id.toString(),
+      managers:
+        updatedCustomer.managers?.map((manager) => ({
+          ...manager,
+          id: manager.id.toString(),
+          customer_id: manager.customer_id.toString(),
+        })) || [],
     });
   } catch (error: any) {
     console.error("고객사 수정 오류:", error);
@@ -137,7 +194,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-// DELETE - 고객사 삭제
+// DELETE
 export async function DELETE(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
@@ -150,12 +207,13 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    await prisma.base_info_customer.delete({
+    await prisma.base_info_customer.update({
       where: { id: BigInt(id) },
+      data: { is_exist: 0 },
     });
 
     return NextResponse.json(
-      { message: "고객사이 성공적으로 삭제되었습니다." },
+      { message: "고객사가 성공적으로 삭제되었습니다." },
       { status: 200 }
     );
   } catch (error: any) {

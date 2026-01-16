@@ -16,6 +16,11 @@ export const PATH = [
     path: MAIN["master-data"],
     children: [
       {
+        no: 1,
+        text: "공통코드",
+        path: `${MAIN["master-data"]}/common-code`,
+      },
+      {
         no: 11,
         text: "고객사 등록",
         path: `${MAIN["master-data"]}/customer`,

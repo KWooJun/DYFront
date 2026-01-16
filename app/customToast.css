@@ -1,0 +1,179 @@
+/* ================== toast 스타일 ================== */
+.custom-toast-popup {
+  min-width: 250px !important;
+  max-width: 300px !important;
+  padding: 12px 16px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.custom-toast-title {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+  padding-left: 16px !important;
+}
+
+.custom-toast-content {
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  margin-top: 4px !important;
+  padding-left: 4px !important;
+  color: #6b7280 !important;
+}
+
+.swal2-html-container {
+  font-size: 14px !important;
+}
+
+.custom-toast-icon {
+  width: 20px !important;
+
+  /* margin-right: 8px !important; */
+}
+
+/* Toast 전체 컨테이너 */
+.swal2-toast.custom-toast-popup {
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+/* 진행바 스타일 */
+.swal2-toast .swal2-timer-progress-bar {
+  height: 2px !important;
+}
+
+/* Toast 호버 효과 */
+.custom-toast-popup:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2) !important;
+  transform: translateY(-1px);
+  transition: all 0.2s ease;
+}
+
+/* ================== 모달 창 스타일 ================== */
+.custom-modal-popup {
+  min-width: 400px !important;
+  max-width: 500px !important;
+  width: 280px !important;
+  padding: 16px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  /* top: 45px !important; */
+}
+
+/* .swal2-modal.custom-modal-popup {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+} */
+
+.custom-modal-popup .swal2-icon {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 auto 10px auto !important;
+}
+
+.custom-modal-popup .swal2-icon-content {
+  font-size: 30px !important;
+}
+
+.custom-modal-title {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  margin: 0 0 8px 0 !important;
+  text-align: center !important;
+}
+
+.custom-modal-content {
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  color: #6b7280 !important;
+}
+
+.custom-modal-button {
+  position: relative !important;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  transition: all 200ms ease-in-out !important;
+  transform: scale(1) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid !important;
+  cursor: pointer !important;
+}
+
+.custom-modal-button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.custom-modal-button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.custom-modal-button:active {
+  transform: scale(0.98) !important;
+}
+
+.swal2-confirm.custom-modal-button {
+  color: #ea580c !important;
+  border-color: #ea580c !important;
+  background: transparent !important;
+}
+
+.swal2-confirm.custom-modal-button:hover {
+  background: linear-gradient(to right, #f97316, #ea580c) !important;
+  color: white !important;
+  border-color: #ea580c !important;
+  box-shadow:
+    0 10px 15px -3px rgba(249, 115, 22, 0.25),
+    0 4px 6px -2px rgba(249, 115, 22, 0.05) !important;
+}
+
+.swal2-cancel.custom-modal-button {
+  background: transparent !important;
+  color: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+.swal2-cancel.custom-modal-button:hover {
+  background: linear-gradient(to right, #3b82f6, #2563eb) !important;
+  color: white !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1) !important;
+}
+
+.custom-modal-button-danger {
+  color: #ef4444 !important;
+  border-color: #dc2626 !important;
+  background: transparent !important;
+}
+
+.custom-modal-button-danger:hover {
+  background: linear-gradient(to right, #ef4444, #dc2626) !important;
+  color: white !important;
+  border-color: #b91c1c !important;
+}
+
+.custom-modal-button-success {
+  color: #059669 !important;
+  border-color: #059669 !important;
+  background: transparent !important;
+}
+
+.custom-modal-button-success:hover {
+  background: linear-gradient(to right, #10b981, #059669) !important;
+  color: white !important;
+  border-color: #047857 !important;
+}
+
+.custom-modal-actions {
+  padding: 0 !important;
+}

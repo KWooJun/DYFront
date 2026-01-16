@@ -54,7 +54,7 @@ export default function MyButton({
       primary: `
       hover:bg-gradient-to-r
         hover:from-brand-primary hover:to-brand-primary-light
-        text-brand-primary border border-priamry-700
+        text-brand-primary border border-brand-primary
         focus:ring-secondary-500 hover:text-white 
         shadow-lg shadow-secondary-500/25 hover:shadow-xl hover:shadow-secondary-500/30
       `,
