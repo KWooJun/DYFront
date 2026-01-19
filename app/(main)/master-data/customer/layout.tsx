@@ -1,19 +1,11 @@
 import { Suspense } from "react";
-import { TableSkeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerPageProvider } from "./customerPageContext";
-import Title from "@/components/ui/title";
+import Template from "@/components/layout/template";
 import MainLayout from "@/components/layout/mainLayout";
-
-function PageSkeleton() {
-  return (
-    <div>
-      <Title title="기준정보" subTitle="고객사 등록" />
-      <MainLayout direction="row" gap={4} wrap={false}>
-        <TableSkeleton rows={8} />
-      </MainLayout>
-    </div>
-  );
-}
+import FlexItem from "@/components/layout/flexItem";
+import Filter from "./_components/filter";
+import ActionButtons from "./_components/actionButtons";
 
 export default function Layout({
   children,
@@ -24,8 +16,28 @@ export default function Layout({
 }) {
   return (
     <CustomerPageProvider>
-      <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+      <Template
+        title="기준정보"
+        subTitle="고객사 등록"
+        filter={<Filter />}
+        actionButtons={<ActionButtons />}
+      >
+        <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+      </Template>
       {modal}
     </CustomerPageProvider>
+  );
+}
+
+function PageSkeleton() {
+  return (
+    <MainLayout direction="row" gap={4} wrap={false}>
+      <FlexItem flex={1.5}>
+        <Skeleton />
+      </FlexItem>
+      <FlexItem flex={1}>
+        <Skeleton />
+      </FlexItem>
+    </MainLayout>
   );
 }

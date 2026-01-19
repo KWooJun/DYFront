@@ -1,7 +1,7 @@
-const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8080';
+const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080";
 
 async function get<T>(url: string): Promise<T> {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
 
   const res = await fetch(`${BASE_URL}${url}`, {
     headers: {
@@ -11,20 +11,26 @@ async function get<T>(url: string): Promise<T> {
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    const error = new Error(errorData.error || 'An error occurred while fetching the data.');
+    const error = new Error(
+      errorData.error || "An error occurred while fetching the data.",
+    );
     throw error;
   }
 
-  return res.json();
+  const contentType = res.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    return res.json();
+  }
+  return res.text() as Promise<T>;
 }
 
 async function post<T>(url: string, data: any): Promise<T> {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
 
   const res = await fetch(`${BASE_URL}${url}`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify(data),
@@ -32,20 +38,26 @@ async function post<T>(url: string, data: any): Promise<T> {
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    const error = new Error(errorData.error || 'An error occurred while fetching the data.');
+    const error = new Error(
+      errorData.error || "An error occurred while fetching the data.",
+    );
     throw error;
   }
 
-  return res.json();
+  const contentType = res.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    return res.json();
+  }
+  return res.text() as Promise<T>;
 }
 
 async function put<T>(url: string, data: any): Promise<T> {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
 
   const res = await fetch(`${BASE_URL}${url}`, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify(data),
@@ -53,18 +65,24 @@ async function put<T>(url: string, data: any): Promise<T> {
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    const error = new Error(errorData.error || 'An error occurred while fetching the data.');
+    const error = new Error(
+      errorData.error || "An error occurred while fetching the data.",
+    );
     throw error;
   }
 
-  return res.json();
+  const contentType = res.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    return res.json();
+  }
+  return res.text() as Promise<T>;
 }
 
 async function del<T>(url: string): Promise<T> {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
 
   const res = await fetch(`${BASE_URL}${url}`, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: {
       ...(token && { Authorization: `Bearer ${token}` }),
     },
@@ -72,11 +90,17 @@ async function del<T>(url: string): Promise<T> {
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    const error = new Error(errorData.error || 'An error occurred while fetching the data.');
+    const error = new Error(
+      errorData.error || "An error occurred while fetching the data.",
+    );
     throw error;
   }
 
-  return res.json();
+  const contentType = res.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    return res.json();
+  }
+  return res.text() as Promise<T>;
 }
 
 export const backendFetcher = {

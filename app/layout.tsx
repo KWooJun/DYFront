@@ -30,9 +30,10 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${suit.variable} antialiased`}>
-        <AppLayout sidebar={<MySidebar />}>
+        {children}
+        {/* <AppLayout sidebar={<MySidebar />}>
           <div className="p-4">{children}</div>
-        </AppLayout>
+        </AppLayout> */}
       </body>
     </html>
   );

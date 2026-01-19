@@ -17,18 +17,18 @@ model base_info_customer {
   fax                    String?                      @db.VarChar(255)
   representative_name    String?                      @db.VarChar(255)
   is_active              Int?                         @db.TinyInt
-  is_exist               Int?                         @default(1) @db.TinyInt
   department_name        String?                      @db.VarChar(255)
   division               String?                      @db.VarChar(255)
   manager                String?                      @db.VarChar(255)
   name                   String?                      @db.VarChar(255)
   phone_number           String?                      @db.VarChar(255)
   position               String?                      @db.VarChar(255)
+  is_exist               Int?                         @default(1) @db.TinyInt
   managers               base_info_customer_manager[] @relation("customer_managers")
   delivery_item_delivery delivery_item_delivery[]
+  delivery_product_out   delivery_product_out[]
   process_work_report    process_work_report[]
 }
-
 
 model base_info_customer_manager {
   id                 BigInt             @id @default(autoincrement())
@@ -60,6 +60,7 @@ model base_info_product_manage {
   project_name           String?                  @db.VarChar(255)
   customer_name          String?                  @db.VarChar(255)
   delivery_item_delivery delivery_item_delivery[]
+  delivery_product_out   delivery_product_out[]
   processWorkPlans       process_work_plan[]
   processWorkReports     process_work_report[]
   processWorkStatuses    process_work_status[]
@@ -120,6 +121,7 @@ model process_work_plan {
   manager_id                                            Int?
   work_content                                          String?                   @db.VarChar(255)
   remark                                                String?                   @db.VarChar(255)
+  project_id                                            String?                   @db.VarChar(255)
   system_user_process_work_plan_user_idTosystem_user    system_user?              @relation("process_work_plan_user_idTosystem_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK2y4aana9jve8yg24hgvliwp26")
   base_info_product_manage                              base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKn0l2oqpd573tsmgoc73pft37o")
   system_user_process_work_plan_manager_idTosystem_user system_user?              @relation("process_work_plan_manager_idTosystem_user", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKnq85uve2o5h9w4f5qkbx4hi1u")
@@ -155,6 +157,7 @@ model process_work_report {
   end_time                 String?                   @db.VarChar(255)
   end_date                 DateTime?                 @db.Date
   start_date               DateTime?                 @db.Date
+  project_id               String?                   @db.VarChar(255)
   base_info_customer       base_info_customer?       @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK4v7b5rrkiupedpg0woihp82oj")
   base_info_product_manage base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKdrb80ge5x1rn0tf9sfnxl732y")
   system_user              system_user?              @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKetjb5ed5hjk8htdgyorrmuwbv")
@@ -174,6 +177,7 @@ model store_info {
   stocking_reason          String?                  @db.VarChar(255)
   store_date               DateTime?                @db.Date
   project_id               String?                  @db.VarChar(255)
+  test_date                DateTime?                @db.Date
   base_info_customer       base_info_common_code    @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK8eu4sgy0b8ykae3c9u64nwhhq")
   base_info_product_manage base_info_product_manage @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKc0kij7od94ec7rvx9fhhdh48n")
 
@@ -256,6 +260,7 @@ model system_user {
   is_used                                                     Int?                          @db.TinyInt
   is_hidden                                                   Int?                          @db.TinyInt
   delivery_item_delivery                                      delivery_item_delivery[]
+  delivery_product_out                                        delivery_product_out[]
   process_work_plan_process_work_plan_user_idTosystem_user    process_work_plan[]           @relation("process_work_plan_user_idTosystem_user")
   process_work_plan_process_work_plan_manager_idTosystem_user process_work_plan[]           @relation("process_work_plan_manager_idTosystem_user")
   process_work_report                                         process_work_report[]
@@ -330,6 +335,7 @@ model process_work_status {
   status                   String?                   @db.VarChar(255)
   work_date                DateTime?                 @db.Date
   remark                   String?                   @db.VarChar(255)
+  project_id               String?                   @db.VarChar(255)
   base_info_product_manage base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKal3j4rsv9cmuy5wbyh525ptiw")
   system_user              system_user?              @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKeqqs0gsgv2ldaicu6bqj0w2b2")
 
@@ -381,11 +387,11 @@ model store_repair_design {
 
 model delivery_item_delivery {
   id                       BigInt                    @id @default(autoincrement())
-  customer_id              BigInt?
-  product_id               BigInt?
-  manager_id               Int?
   delivery_date            DateTime?                 @db.Date
   status                   String?                   @db.VarChar(255)
+  customer_id              BigInt?
+  manager_id               Int?
+  product_id               BigInt?
   base_info_product_manage base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKc7j1wosdw2aj26u22jixm5sts")
   base_info_customer       base_info_customer?       @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKq8fphbpg1ef52mfrdxwew8rxa")
   system_user              system_user?              @relation(fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKtcftghbmp01858v0bfx8mtpo4")
@@ -398,7 +404,6 @@ model delivery_item_delivery {
 model store_electrical_inspection {
   id       BigInt @id @default(autoincrement())
   store_id BigInt
-  division Int?
 }
 
 model store_electrical_inspection_multiple {
@@ -456,4 +461,232 @@ model store_visual_inspection {
   common_code_id BigInt?
   store_id       BigInt
   order          Int
+}
+
+model delivery_electro_axial_voltage {
+  id            BigInt  @id @default(autoincrement())
+  allow_limit   BigInt?
+  delivery_id   BigInt?
+  drive_end     BigInt?
+  non_drive_end BigInt?
+  test_method   BigInt?
+  test_result   BigInt?
+}
+
+model delivery_electro_index {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  delivery_id BigInt?
+  min1        Float?
+  min10       Float?
+  pi          Float?
+  test_method BigInt?
+  test_result BigInt?
+}
+
+model delivery_electro_insulation {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+  value       Float?
+}
+
+model delivery_electro_insulation_pressure {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+  value       Float?
+}
+
+model delivery_electro_no_lead {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  currentr    Float?
+  currents    Float?
+  currentt    Float?
+  delivery_id BigInt?
+  speedr      Float?
+  speeds      Float?
+  speedt      Float?
+  test_method BigInt?
+  test_result BigInt?
+  voltager    Float?
+  voltages    Float?
+  voltaget    Float?
+}
+
+model delivery_electro_wind {
+  id          BigInt  @id @default(autoincrement())
+  delivery_id BigInt?
+  name        String? @db.VarChar(255)
+  unit        String? @db.VarChar(255)
+  value       Float?
+}
+
+model delivery_electro_wind_test {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  test_method BigInt?
+  test_result BigInt?
+  wind_id     BigInt?
+}
+
+model delivery_inspection {
+  id         BigInt  @id @default(autoincrement())
+  product_id BigInt?
+  project_id String? @db.VarChar(255)
+}
+
+model delivery_etc {
+  id          BigInt  @id @default(autoincrement())
+  delivery_id BigInt?
+  nameplate   String? @db.VarChar(255)
+  surface     String? @db.VarChar(255)
+  value       Float?
+}
+
+model delivery_machine_roundness {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+  value0      Float?
+  value180    Float?
+  value270    Float?
+  value90     Float?
+}
+
+model delivery_machine_vibration {
+  id              BigInt  @id @default(autoincrement())
+  allow_limit     BigInt?
+  amplitude_h     Float?
+  amplitude_s     Float?
+  amplitude_v     Float?
+  delivery_id     BigInt?
+  non_amplitude_h Float?
+  non_amplitude_s Float?
+  non_amplitude_v Float?
+  non_speed_h     Float?
+  non_speed_s     Float?
+  non_speed_v     Float?
+  speed_h         Float?
+  speed_s         Float?
+  speed_v         Float?
+  test_method     BigInt?
+  test_result     BigInt?
+}
+
+model delivery_product_out {
+  id                       BigInt                    @id @default(autoincrement())
+  delivery_date            DateTime?                 @db.Date
+  status                   String?                   @db.VarChar(255)
+  customer_id              BigInt?
+  manager_id               Int?
+  product_id               BigInt?
+  project_id               String?                   @db.VarChar(255)
+  base_info_customer       base_info_customer?       @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK4sqcyqkmfkgjs86xvfk5xnd5x")
+  system_user              system_user?              @relation(fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKbbg4l5gi7vikaokqa4b0i7qpu")
+  base_info_product_manage base_info_product_manage? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKt2q7nc62ke53iw1tp0jt80uqb")
+
+  @@index([customer_id], map: "FK4sqcyqkmfkgjs86xvfk5xnd5x")
+  @@index([manager_id], map: "FKbbg4l5gi7vikaokqa4b0i7qpu")
+  @@index([product_id], map: "FKt2q7nc62ke53iw1tp0jt80uqb")
+}
+
+model delivery_quality_analysis {
+  id             BigInt    @id @default(autoincrement())
+  product_id     BigInt?
+  project_id     String?   @db.VarChar(255)
+  user_id        BigInt?
+  painting       String?   @db.VarChar(255)
+  marking        String?   @db.VarChar(255)
+  packaging      String?   @db.VarChar(255)
+  result         String?   @db.VarChar(255)
+  created_at     DateTime? @db.Date
+  detail_content String?   @db.VarChar(255)
+  remark         String?   @db.VarChar(255)
+}
+
+model delivery_repair_detail {
+  id                BigInt  @id @default(autoincrement())
+  repair_content    String? @db.VarChar(255)
+  repair_history_id BigInt?
+}
+
+model delivery_repair_history {
+  id             BigInt  @id @default(autoincrement())
+  customer_id    BigInt?
+  product_id     BigInt?
+  product_out_id BigInt?
+  user_id        BigInt?
+  project_id     String? @db.VarChar(255)
+}
+
+model delivery_repair_history_file {
+  id        BigInt    @id @default(autoincrement())
+  create_at DateTime? @db.Date
+  detail_id BigInt?
+  file_name String?   @db.VarChar(255)
+  file_path String?   @db.VarChar(255)
+  file_size String?   @db.VarChar(255)
+}
+
+model delivery_temp_bearing_sensor {
+  id          BigInt  @id @default(autoincrement())
+  btd1        Float?
+  btd2        Float?
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+}
+
+model delivery_temp_heater_insulation {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+  value       Float?
+}
+
+model delivery_temp_heater_wind {
+  id          BigInt  @id @default(autoincrement())
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+  value       Float?
+}
+
+model delivery_temp_wind_sensor {
+  id          BigInt  @id @default(autoincrement())
+  rtd1        Float?
+  rtd10       Float?
+  rtd2        Float?
+  rtd3        Float?
+  rtd4        Float?
+  rtd5        Float?
+  rtd6        Float?
+  rtd7        Float?
+  rtd8        Float?
+  rtd9        Float?
+  allow_limit BigInt?
+  delivery_id BigInt?
+  test_method BigInt?
+  test_result BigInt?
+}
+
+model delivery_work_inventory {
+  id          BigInt  @id @default(autoincrement())
+  customer_id BigInt?
+  product_id  BigInt?
+  user_id     BigInt?
+  status      String? @db.VarChar(255)
+  project_id  String? @db.VarChar(255)
 }

@@ -91,3 +91,45 @@ export const formatPhoneNumber = (value: string): string => {
 export const removeFormat = (value: string): string => {
   return value.replace(/[^\d]/g, "");
 };
+
+/**
+ * 숫자 자릿수 제한 (범용)
+ * @param value - 입력값 (문자열 또는 숫자)
+ * @param maxDigits - 최대 자릿수
+ * @returns 자릿수가 제한된 숫자 문자열
+ */
+export const limitDigits = (
+  value: string | number,
+  maxDigits: number,
+): string => {
+  // 숫자만 추출
+  const numbers = String(value).replace(/[^\d]/g, "");
+
+  // 최대 자릿수로 제한
+  return numbers.slice(0, maxDigits);
+};
+
+/**
+ * 숫자 2자리 제한
+ */
+export const limitDigits2 = (value: string | number): string => {
+  const numbers = String(value).replace(/[^\d]/g, "");
+  return numbers.slice(0, 2);
+};
+
+/**
+ * 숫자 3자리 제한
+ */
+export const limitDigits3 = (value: string | number): string => {
+  const numbers = String(value).replace(/[^\d]/g, "");
+  return numbers.slice(0, 3);
+};
+
+/**
+ * 숫자 4자리 제한
+ */
+export const limitDigits4 = (value: string | number): number | string => {
+  const numbers = String(value).replace(/[^\d]/g, "");
+  const limited = numbers.slice(0, 4);
+  return limited === "" ? "" : Number(limited);
+};

@@ -8,6 +8,12 @@
 
 const MAIN = {
   "master-data": "/master-data",
+  receiving: "/receiving",
+  process: "/process",
+  quality: "/quality",
+  energy: "/energy",
+  material: "/material",
+  monitoring: "/monitoring",
 };
 
 export const PATH = [
@@ -21,14 +27,113 @@ export const PATH = [
         path: `${MAIN["master-data"]}/common-code`,
       },
       {
-        no: 11,
+        no: 2,
+        text: "제품등록",
+        path: `${MAIN["master-data"]}/product`,
+      },
+      {
+        no: 3,
         text: "고객사 등록",
         path: `${MAIN["master-data"]}/customer`,
       },
       {
-        no: 12,
+        no: 4,
         text: "매입처 등록",
         path: `${MAIN["master-data"]}/supplier`,
+      },
+    ],
+  },
+  {
+    text: "입고관리",
+    path: `${MAIN["receiving"]}/register`,
+    children: [
+      { no: 5, text: "입고정보 등록", path: `${MAIN["receiving"]}/register` },
+      { no: 6, text: "입고검사", path: `${MAIN["receiving"]}/inspection` },
+      { no: 7, text: "수리설계", path: `${MAIN["receiving"]}/` },
+    ],
+  },
+  {
+    text: "공정관리",
+    path: MAIN.process,
+    children: [
+      { no: 8, text: "작업계획", path: `${MAIN.process}/work-plan` },
+      { no: 9, text: "작업일조", path: `${MAIN.process}/work-schedule` },
+      { no: 10, text: "공정별작업현황", path: `${MAIN.process}/work-status` },
+      {
+        no: 11,
+        text: "생산현황 모니터링",
+        path: `${MAIN.process}/production-monitoring`,
+      },
+      { no: 12, text: "표준운영절차", path: `${MAIN.process}/sop` },
+    ],
+  },
+  {
+    text: "품질/출고",
+    path: MAIN.quality,
+    children: [
+      { no: 13, text: "출고검사", path: `${MAIN.quality}/shipping-inspection` },
+      { no: 14, text: "품질분석", path: `${MAIN.quality}/quality-analysis` },
+      { no: 15, text: "재공재고", path: `${MAIN.quality}/wip-inventory` },
+      {
+        no: 16,
+        text: "제품출고관리",
+        path: `${MAIN.quality}/shipping-management`,
+      },
+      { no: 17, text: "제품수리이력", path: `${MAIN.quality}/repair-history` },
+    ],
+  },
+  {
+    text: "전기에너지",
+    path: MAIN.energy,
+    children: [
+      {
+        no: 18,
+        text: "종합전력 사용량 정보",
+        path: `${MAIN.energy}/total-usage`,
+      },
+      {
+        no: 19,
+        text: "기간별전력 사용량정보조회",
+        path: `${MAIN.energy}/period-usage`,
+      },
+      {
+        no: 20,
+        text: "설비별 전력 사용량 정보조회",
+        path: `${MAIN.energy}/equipment-usage`,
+      },
+      {
+        no: 21,
+        text: "AI기반 전기에너지 사용예측/분석",
+        path: `${MAIN.energy}/ai-prediction`,
+      },
+    ],
+  },
+  {
+    text: "자재관리",
+    path: MAIN.iventory,
+    children: [
+      {
+        no: 22,
+        text: "자재품목등록",
+        path: `${MAIN.iventory}/item-registration`,
+      },
+      { no: 23, text: "자재입고/불출", path: `${MAIN.iventory}/receipt-issue` },
+      { no: 24, text: "수불관리", path: `${MAIN.iventory}/stock-management` },
+      {
+        no: 25,
+        text: "실사재고조정",
+        path: `${MAIN.iventory}/inventory-adjustment`,
+      },
+    ],
+  },
+  {
+    text: "모니터링",
+    path: MAIN.monitoring,
+    children: [
+      {
+        no: 26,
+        text: "KPI 핵심성과지표 모니터링",
+        path: `${MAIN.monitoring}/kpi`,
       },
     ],
   },
@@ -38,37 +143,37 @@ export const PATH = [
     path: MAIN.system,
     children: [
       {
-        no: 53,
+        no: 27,
         text: "사용자 등록",
         path: `${MAIN.system}/user`,
       },
       {
-        no: 54,
+        no: 28,
         text: "사용자 그룹권한 관리",
         path: `${MAIN.system}/user-role`,
       },
       {
-        no: 51,
+        no: 29,
         text: "그룹 등록",
         path: `${MAIN.system}/group`,
       },
       {
-        no: 52,
+        no: 30,
         text: "그룹 권한 설정",
         path: `${MAIN.system}/group-role`,
       },
       {
-        no: 55,
+        no: 31,
         text: "시스템 보안",
         path: `${MAIN.system}/security`,
       },
       {
-        no: 56,
+        no: 32,
         text: "사용이력 관리",
         path: `${MAIN.system}/login-history`,
       },
       {
-        no: 57,
+        no: 33,
         text: "사용자 개인 관리",
         path: `${MAIN.system}/profile`,
       },

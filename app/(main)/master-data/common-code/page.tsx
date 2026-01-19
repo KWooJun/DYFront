@@ -11,16 +11,17 @@ export default async function Page() {
     <Template
       title="기준정보"
       subTitle="공통코드"
-      filter={<Filter />}
-      actionButtons={<ActionButtons />}
+      // filter={<Filter />}
+      // actionButtons={<ActionButtons />}
     >
       <MainLayout direction="row" gap={4} wrap={false}>
-        <FlexItem flex={1.5}>
+        {/* <FlexItem flex={1.5}>
           <Table1 />
         </FlexItem>
         <FlexItem flex={1}>
           <Table2 />
-        </FlexItem>
+        </FlexItem> */}
+        <span>공통코드 하는중</span>
       </MainLayout>
     </Template>
   );

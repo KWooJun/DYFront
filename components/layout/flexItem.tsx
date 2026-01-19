@@ -14,7 +14,7 @@ export default function FlexItem({
   const flexStyle = typeof flex === "number" ? { flex } : {};
 
   return (
-    <div className={className} style={flexStyle}>
+    <div className={`h-full ${className}`} style={flexStyle}>
       {children}
     </div>
   );

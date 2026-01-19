@@ -1,33 +1,29 @@
 "use client";
 
 import {
-  Home,
   Settings,
-  FileText,
-  BarChart3,
-  ShoppingCart,
   Package,
-  Users,
+  Factory,
+  CheckCircle,
+  Zap,
+  Archive,
+  Monitor,
   Shield,
   ChevronDown,
-  RocketIcon,
-  CalculatorIcon,
-  SettingsIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { PATH } from "../../path.js";
 
-const getMenuIcon = (menuText) => {
-  const icons = {
-    기준정보: SettingsIcon,
-    "견적/수주 관리": CalculatorIcon,
-    "실행 관리": RocketIcon,
-    "실적 관리": BarChart3,
-    "구매 관리": ShoppingCart,
-    "재고 관리": Package,
-    전자결재: FileText,
-    그룹웨어: Users,
+const getMenuIcon = (menuText: string) => {
+  const icons: Record<string, any> = {
+    기준정보: Settings,
+    입고관리: Package,
+    공정관리: Factory,
+    "품질/출고": CheckCircle,
+    전기에너지: Zap,
+    자재관리: Archive,
+    모니터링: Monitor,
     시스템: Shield,
   };
   return icons[menuText] || Settings;

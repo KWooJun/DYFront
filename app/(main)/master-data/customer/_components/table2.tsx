@@ -6,11 +6,12 @@ import { fetcher } from "@/libs/fetcher";
 import MainTable from "@/components/ui/mainTable";
 import { useCustomerPage } from "../customerPageContext";
 import { useHeight } from "@/hooks/useHeight";
+import Spinner from "@/components/ui/spinners";
 
 export default function Table2() {
-  const remainingHeight = useHeight(210);
+  const { floor } = useHeight(210);
   const { selectedRow } = useCustomerPage();
-  const { data } = useSWR<ManagerType[]>(
+  const { data, isLoading } = useSWR<ManagerType[]>(
     selectedRow?.id
       ? `/api/master-data/customer/manager?customer_id=${selectedRow?.id}`
       : null,
@@ -32,11 +33,14 @@ export default function Table2() {
   ];
 
   return (
-    <MainTable
-      data={data || []}
-      columns={columns}
-      className="flex-1"
-      pageSize={remainingHeight}
-    />
+    <div className="relative flex-1">
+      {isLoading && <Spinner />}
+      <MainTable
+        data={data || []}
+        columns={columns}
+        className="flex-1"
+        pageSize={floor}
+      />
+    </div>
   );
 }

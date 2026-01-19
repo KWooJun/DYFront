@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 
 export interface SelectOption {
   value: string | number;
@@ -10,7 +10,7 @@ interface DeprecatedOptionProp {
   options: SelectOption[];
 }
 
-type Size = 'small' | 'default';
+type Size = "small" | "default";
 
 interface MySelectProps {
   option?: DeprecatedOptionProp | null;
@@ -42,11 +42,10 @@ export default function MySelect({
   options = null,
   value = null,
   onChange = () => {},
-  placeholder = '선택',
-  size = 'default',
+  placeholder = "선택",
+  size = "default",
   disabled = false,
 }: MySelectProps) {
-  // 하위 호환성을 위해 option과 options 둘 다 지원
   const optionList: SelectOption[] = options || option?.options || [];
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [dropdownPosition, setDropdownPosition] = useState<DropdownPosition>({
@@ -86,8 +85,8 @@ export default function MySelect({
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // 키보드 이벤트 처리
@@ -96,24 +95,24 @@ export default function MySelect({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       switch (event.key) {
-        case 'ArrowDown':
+        case "ArrowDown":
           event.preventDefault();
           setFocusedIndex((prev) =>
             prev < optionList.length - 1 ? prev + 1 : prev,
           );
           break;
-        case 'ArrowUp':
+        case "ArrowUp":
           event.preventDefault();
           setFocusedIndex((prev) => (prev > 0 ? prev - 1 : prev));
           break;
-        case ' ':
-        case 'Enter':
+        case " ":
+        case "Enter":
           event.preventDefault();
           if (focusedIndex >= 0 && focusedIndex < optionList.length) {
             handleOptionClick(optionList[focusedIndex].value);
           }
           break;
-        case 'Escape':
+        case "Escape":
           event.preventDefault();
           setIsOpen(false);
           buttonRef.current?.focus();
@@ -123,16 +122,14 @@ export default function MySelect({
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, focusedIndex, optionList]);
 
   // 드롭다운 열릴 때 현재 선택된 항목에 포커스
   useEffect(() => {
     if (isOpen && optionList.length) {
-      const selectedIndex = optionList.findIndex(
-        (opt) => opt.value === value,
-      );
+      const selectedIndex = optionList.findIndex((opt) => opt.value === value);
       setFocusedIndex(selectedIndex >= 0 ? selectedIndex : 0);
     } else {
       setFocusedIndex(-1);
@@ -144,20 +141,20 @@ export default function MySelect({
   // 사이즈별 스타일 정의
   const sizeStyles: Record<Size, SizeStyle> = {
     default: {
-      button: 'min-w-28 h-8 px-3 pr-8 text-xs',
-      dropdown: 'mt-1',
-      option: 'px-3 py-2 text-xs',
-      icon: 'w-4 h-4 right-2',
-      checkIcon: 'w-4 h-4',
-      bg: 'bg-gray-50',
+      button: "min-w-28 h-8 px-3 pr-8 text-xs",
+      dropdown: "mt-1",
+      option: "px-3 py-2 text-xs",
+      icon: "w-4 h-4 right-2",
+      checkIcon: "w-4 h-4",
+      bg: "bg-gray-50",
     },
     small: {
-      button: 'min-w-12 px-2 py-1 pr-6 text-xs',
-      dropdown: 'mt-0.5',
-      option: 'px-2 py-1.5 text-xs',
-      icon: 'w-3 h-3 right-1.5',
-      checkIcon: 'w-3 h-3',
-      bg: 'bg-white',
+      button: "min-w-12 px-2 py-1 pr-6 text-xs",
+      dropdown: "mt-0.5",
+      option: "px-2 py-1.5 text-xs",
+      icon: "w-3 h-3 right-1.5",
+      checkIcon: "w-3 h-3",
+      bg: "bg-white",
     },
   };
 
@@ -165,10 +162,10 @@ export default function MySelect({
 
   return (
     <>
-      <div className='relative'>
+      <div className="relative">
         <button
           ref={buttonRef}
-          type='button'
+          type="button"
           disabled={disabled}
           onClick={() => !disabled && setIsOpen(!isOpen)}
           className={`
@@ -180,25 +177,25 @@ export default function MySelect({
                 : `focus:outline-orange-400 focus:bg-orange-100 truncate
                    ${
                      selectedOption
-                       ? `text-gray-900 ${currentStyles.bg} ${size === 'small' ? 'border-gray-300' : 'border-gray-200'}`
-                       : `text-gray-400 ${currentStyles.bg} ${size === 'small' ? 'border-gray-300' : 'border-gray-200'}`
+                       ? `text-gray-900 ${currentStyles.bg} ${size === "small" ? "border-gray-300" : "border-gray-200"}`
+                       : `text-gray-400 ${currentStyles.bg} ${size === "small" ? "border-gray-300" : "border-gray-200"}`
                    }
-                   ${isOpen ? ' border-gray-400' : 'hover:border-gray-400'}`
+                   ${isOpen ? " border-gray-400" : "hover:border-gray-400"}`
             }
           `}
         >
           <span>{selectedOption?.label || placeholder}</span>
           <svg
-            className={`absolute ${currentStyles.icon} top-1/2 transform -translate-y-1/2 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} text-gray-400`}
-            fill='none'
-            stroke='currentColor'
-            viewBox='0 0 24 24'
+            className={`absolute ${currentStyles.icon} top-1/2 transform -translate-y-1/2 transition-transform duration-200 ${isOpen ? "rotate-180" : ""} text-gray-400`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
             <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
+              strokeLinecap="round"
+              strokeLinejoin="round"
               strokeWidth={2}
-              d='M19 9l-7 7-7-7'
+              d="M19 9l-7 7-7-7"
             />
           </svg>
         </button>
@@ -211,7 +208,7 @@ export default function MySelect({
           <div
             ref={dropdownRef}
             style={{
-              position: 'fixed',
+              position: "fixed",
               top: `${dropdownPosition.top}px`,
               left: `${dropdownPosition.left}px`,
               width: `${dropdownPosition.width}px`,
@@ -222,35 +219,35 @@ export default function MySelect({
             {optionList.map((opt, index) => (
               <button
                 key={opt.value}
-                type='button'
+                type="button"
                 onClick={() => handleOptionClick(opt.value)}
                 className={`
                   w-full ${currentStyles.option} text-left transition-colors duration-150
                   hover:bg-green-50 hover:text-green-700
                   ${
                     value === opt.value
-                      ? 'bg-green-100 text-green-800 font-medium'
+                      ? "bg-green-100 text-green-800 font-medium"
                       : focusedIndex === index
-                        ? 'bg-green-50 text-green-700'
-                        : 'text-gray-700'
+                        ? "bg-green-50 text-green-700"
+                        : "text-gray-700"
                   }
-                  ${index === 0 ? 'rounded-t-md' : ''}
-                  ${index === optionList.length - 1 ? 'rounded-b-md' : ''}
+                  ${index === 0 ? "rounded-t-md" : ""}
+                  ${index === optionList.length - 1 ? "rounded-b-md" : ""}
                 `}
               >
-                <div className='flex items-center justify-between'>
+                <div className="flex items-center justify-between">
                   <span>{opt.label}</span>
                   {/* 선택된 항목에 체크 표시 */}
                   {value === opt.value && (
                     <svg
                       className={`${currentStyles.checkIcon} text-green-600`}
-                      fill='currentColor'
-                      viewBox='0 0 20 20'
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
                     >
                       <path
-                        fillRule='evenodd'
-                        d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z'
-                        clipRule='evenodd'
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
                       />
                     </svg>
                   )}

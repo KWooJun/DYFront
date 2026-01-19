@@ -2,7 +2,6 @@ import { base_info_customer } from "@/generated/prisma/client";
 import { prisma } from "@/libs/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-// GET
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
@@ -19,7 +18,7 @@ export async function GET(request: NextRequest) {
       if (!customer) {
         return NextResponse.json(
           { error: "고객사를 찾을 수 없습니다." },
-          { status: 404 }
+          { status: 404 },
         );
       }
 
@@ -35,7 +34,6 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // id가 없으면 전체 고객사 목록 조회
     const customers = await prisma.base_info_customer.findMany({
       where: { is_exist: 1 },
       orderBy: { id: "desc" },
@@ -44,25 +42,24 @@ export async function GET(request: NextRequest) {
       customers.map((customer: base_info_customer) => ({
         ...customer,
         id: customer.id.toString(),
-      }))
+      })),
     );
   } catch (error) {
     console.error("고객사 조회 오류 상세:", error);
     console.error(
       "에러 스택:",
-      error instanceof Error ? error.stack : "스택 없음"
+      error instanceof Error ? error.stack : "스택 없음",
     );
     return NextResponse.json(
       {
         error: "고객사 조회에 실패했습니다.",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// POST
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -108,7 +105,7 @@ export async function POST(request: NextRequest) {
             customer_id: manager.customer_id.toString(),
           })) || [],
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("고객사 생성 오류:", error);
@@ -117,12 +114,11 @@ export async function POST(request: NextRequest) {
         error: "고객사 생성에 실패했습니다.",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// PUT
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
@@ -131,7 +127,7 @@ export async function PUT(request: NextRequest) {
     if (!id) {
       return NextResponse.json(
         { error: "고객사 ID가 필요합니다." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -183,18 +179,17 @@ export async function PUT(request: NextRequest) {
     if (error.code === "P2025") {
       return NextResponse.json(
         { error: "고객사를 찾을 수 없습니다." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     return NextResponse.json(
       { error: "고객사 수정에 실패했습니다." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// DELETE
 export async function DELETE(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
@@ -203,7 +198,7 @@ export async function DELETE(request: NextRequest) {
     if (!id) {
       return NextResponse.json(
         { error: "고객사 ID가 필요합니다." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -214,7 +209,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json(
       { message: "고객사가 성공적으로 삭제되었습니다." },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error: any) {
     console.error("고객사 삭제 오류:", error);
@@ -222,13 +217,13 @@ export async function DELETE(request: NextRequest) {
     if (error.code === "P2025") {
       return NextResponse.json(
         { error: "고객사를 찾을 수 없습니다." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     return NextResponse.json(
       { error: "고객사 삭제에 실패했습니다." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

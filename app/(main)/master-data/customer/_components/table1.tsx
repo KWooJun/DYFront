@@ -4,12 +4,12 @@ import MainTable from "@/components/ui/mainTable";
 import { CustomerType } from "../types";
 import useSWR from "swr";
 import { fetcher } from "@/libs/fetcher";
-import { TableSkeleton } from "@/components/ui/skeleton";
+import Spinner from "@/components/ui/spinners";
 import { useCustomerPage } from "../customerPageContext";
 import { useHeight } from "@/hooks/useHeight";
 
 export default function Table1() {
-  const remainingHeight = useHeight(210);
+  const { floor } = useHeight(210);
   const { selectedRow, setSelectedRow, clientFilters, setFacetedValues } =
     useCustomerPage();
   const { data, error, isLoading } = useSWR<CustomerType[]>(
@@ -65,32 +65,23 @@ export default function Table1() {
     },
   ];
 
-  if (isLoading) {
-    return <TableSkeleton rows={8} />;
-  }
-
-  if (error) {
-    return (
-      <div className="flex-1 flex items-center justify-center text-red-500">
-        데이터를 불러오는데 실패했습니다.
-      </div>
-    );
-  }
-
   const handleRowClick = (row: CustomerType) => {
     setSelectedRow(row);
   };
 
   return (
-    <MainTable
-      data={data || []}
-      onRowClick={handleRowClick}
-      selectedRowId={selectedRow?.id}
-      columns={columns}
-      className="flex-1"
-      filters={clientFilters}
-      onFacetedValues={setFacetedValues}
-      pageSize={remainingHeight}
-    />
+    <div className="relative flex-1">
+      {isLoading && <Spinner />}
+      <MainTable
+        data={data || []}
+        onRowClick={handleRowClick}
+        selectedRowId={selectedRow?.id}
+        columns={columns}
+        className="flex-1"
+        filters={clientFilters}
+        onFacetedValues={setFacetedValues}
+        pageSize={floor}
+      />
+    </div>
   );
 }

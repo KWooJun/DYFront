@@ -1,14 +1,12 @@
 import { prisma } from "@/libs/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-// GET - 특정 고객사의 담당자 목록 조회 또는 전체 담당자 조회
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const customerId = searchParams.get("customer_id");
 
     if (customerId) {
-      // 특정 고객사의 담당자 목록 조회
       const managers = await prisma.base_info_customer_manager.findMany({
         where: { customer_id: BigInt(customerId) },
         orderBy: { id: "desc" },
@@ -34,7 +32,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST - 새 담당자 생성
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -84,7 +81,6 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PUT - 담당자 정보 수정
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
@@ -97,7 +93,6 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    // BigInt 필드 변환
     if (updateData.customer_id) {
       updateData.customer_id = BigInt(updateData.customer_id);
     }
