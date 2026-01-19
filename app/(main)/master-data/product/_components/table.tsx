@@ -3,14 +3,14 @@
 import MainTable from "@/components/ui/mainTable";
 import useSWR from "swr";
 import { ProductType } from "../types";
-import { backendFetcher } from "@/libs/backendFetcher";
+import { fetcher } from "@/libs/fetcher";
 import Spinner from "@/components/ui/spinners";
 import { useProductPage } from "../productPageContext";
 
 export default function Table() {
   const { data, error, isLoading } = useSWR<ProductType[]>(
-    "/productMange",
-    backendFetcher.get,
+    "/api/master-data/product",
+    fetcher.get,
   );
   const { selectedRow, setSelectedRow, clientFilters, setFacetedValues } =
     useProductPage();

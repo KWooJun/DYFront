@@ -13,14 +13,22 @@ export default function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { id: "", password: "" },
+    defaultValues: { email: "", password: "" },
   });
 
   const onSubmit = async (data: LoginFormData) => {
     try {
       setAuthError("");
-      // TODO: 로그인 API 호출
-      console.log("로그인 데이터:", data);
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("로그인 실패");
+      }
+      window.location.href = "/";
     } catch {
       setAuthError("로그인에 실패했습니다. 아이디와 비밀번호를 확인해주세요.");
     }
@@ -37,23 +45,23 @@ export default function LoginForm() {
             htmlFor="id"
             className="block text-sm font-medium text-gray-700"
           >
-            ID
+            Email
           </label>
         </div>
         <input
           id="id"
           type="text"
-          {...register("id")}
+          {...register("email")}
           disabled={isSubmitting}
           className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200 text-sm disabled:bg-gray-200"
-          placeholder="아이디를 입력해주세요."
+          placeholder="이메일을 입력해주세요."
           onInput={() => {
             if (authError) setAuthError("");
           }}
         />
-        {errors.id && (
+        {errors.email && (
           <p className="text-red-500 text-sm mt-1 absolute">
-            {errors.id.message}
+            {errors.email.message}
           </p>
         )}
         {authError && (

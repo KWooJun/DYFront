@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
           ...manager,
           id: manager.id.toString(),
           customer_id: manager.customer_id.toString(),
-        }))
+        })),
       );
     }
   } catch (error) {
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
         error: "담당자 조회에 실패했습니다.",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -39,17 +39,18 @@ export async function POST(request: NextRequest) {
     if (!body.customer_id) {
       return NextResponse.json(
         { error: "고객사 ID가 필요합니다." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!body.name) {
       return NextResponse.json(
         { error: "담당자명이 필요합니다." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
+    //SQL Injection 가능성
     const newManager = await prisma.base_info_customer_manager.create({
       data: {
         customer_id: BigInt(body.customer_id),
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
         id: newManager.id.toString(),
         customer_id: newManager.customer_id.toString(),
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("담당자 생성 오류:", error);
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
         error: "담당자 생성에 실패했습니다.",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -89,7 +90,7 @@ export async function PUT(request: NextRequest) {
     if (!id) {
       return NextResponse.json(
         { error: "담당자 ID가 필요합니다." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -113,7 +114,7 @@ export async function PUT(request: NextRequest) {
     if (error.code === "P2025") {
       return NextResponse.json(
         { error: "담당자를 찾을 수 없습니다." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -122,7 +123,7 @@ export async function PUT(request: NextRequest) {
         error: "담당자 수정에 실패했습니다.",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -136,7 +137,7 @@ export async function DELETE(request: NextRequest) {
     if (!id) {
       return NextResponse.json(
         { error: "담당자 ID가 필요합니다." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -146,7 +147,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json(
       { message: "담당자가 성공적으로 삭제되었습니다." },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error: any) {
     console.error("담당자 삭제 오류:", error);
@@ -154,7 +155,7 @@ export async function DELETE(request: NextRequest) {
     if (error.code === "P2025") {
       return NextResponse.json(
         { error: "담당자를 찾을 수 없습니다." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -163,7 +164,7 @@ export async function DELETE(request: NextRequest) {
         error: "담당자 삭제에 실패했습니다.",
         details: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

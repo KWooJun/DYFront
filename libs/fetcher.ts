@@ -1,13 +1,40 @@
-async function get<T>(url: string): Promise<T> {
-  const token = localStorage.getItem('token');
+async function refreshToken(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/auth/refresh', {
+      method: 'POST',
+      credentials: 'include',
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
+async function handleUnauthorized(errorData: any, retryFn: () => Promise<any>, retryCount: number): Promise<any> {
+  // 토큰 만료인 경우 재시도
+  if (errorData.code === 'TOKEN_EXPIRED' && retryCount === 0) {
+    const refreshed = await refreshToken();
+    if (refreshed) {
+      return retryFn();
+    }
+  }
+
+  // 리프레시 실패 또는 재시도 초과 시 로그인 페이지로
+  window.location.href = '/login';
+  throw new Error('Unauthorized');
+}
+
+async function get<T>(url: string, retryCount = 0): Promise<T> {
   const res = await fetch(url, {
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+    credentials: 'include',
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      const errorData = await res.json().catch(() => ({}));
+      return handleUnauthorized(errorData, () => get<T>(url, retryCount + 1), retryCount);
+    }
+
     const errorData = await res.json().catch(() => ({}));
     const error = new Error(errorData.error || 'An error occurred while fetching the data.');
     throw error;
@@ -16,19 +43,22 @@ async function get<T>(url: string): Promise<T> {
   return res.json();
 }
 
-async function post<T>(url: string, data: any): Promise<T> {
-  const token = localStorage.getItem('token');
-
+async function post<T>(url: string, data: any, retryCount = 0): Promise<T> {
   const res = await fetch(url, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify(data),
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      const errorData = await res.json().catch(() => ({}));
+      return handleUnauthorized(errorData, () => post<T>(url, data, retryCount + 1), retryCount);
+    }
+
     const errorData = await res.json().catch(() => ({}));
     const error = new Error(errorData.error || 'An error occurred while fetching the data.');
     throw error;
@@ -37,19 +67,22 @@ async function post<T>(url: string, data: any): Promise<T> {
   return res.json();
 }
 
-async function put<T>(url: string, data: any): Promise<T> {
-  const token = localStorage.getItem('token');
-
+async function put<T>(url: string, data: any, retryCount = 0): Promise<T> {
   const res = await fetch(url, {
     method: 'PUT',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify(data),
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      const errorData = await res.json().catch(() => ({}));
+      return handleUnauthorized(errorData, () => put<T>(url, data, retryCount + 1), retryCount);
+    }
+
     const errorData = await res.json().catch(() => ({}));
     const error = new Error(errorData.error || 'An error occurred while fetching the data.');
     throw error;
@@ -58,17 +91,18 @@ async function put<T>(url: string, data: any): Promise<T> {
   return res.json();
 }
 
-async function del<T>(url: string): Promise<T> {
-  const token = localStorage.getItem('token');
-
+async function del<T>(url: string, retryCount = 0): Promise<T> {
   const res = await fetch(url, {
     method: 'DELETE',
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+    credentials: 'include',
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      const errorData = await res.json().catch(() => ({}));
+      return handleUnauthorized(errorData, () => del<T>(url, retryCount + 1), retryCount);
+    }
+
     const errorData = await res.json().catch(() => ({}));
     const error = new Error(errorData.error || 'An error occurred while fetching the data.');
     throw error;
@@ -84,5 +118,4 @@ export const fetcher = {
   delete: del,
 };
 
-// 기본 export도 유지 (SWR 등에서 사용)
 export default get;

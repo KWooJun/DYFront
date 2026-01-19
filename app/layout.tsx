@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./customToast.css";
-import MySidebar from "@/components/layout/sidebar";
-import AppLayout from "@/components/layout/appLayout";
 
 const suit = localFont({
   src: [
@@ -29,12 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className={`${suit.variable} antialiased`}>
-        {children}
-        {/* <AppLayout sidebar={<MySidebar />}>
-          <div className="p-4">{children}</div>
-        </AppLayout> */}
-      </body>
+      <body className={`${suit.variable} antialiased`}>{children}</body>
     </html>
   );
 }

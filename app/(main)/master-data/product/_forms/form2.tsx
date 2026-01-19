@@ -10,7 +10,7 @@ import {
 import MySelect from "@/components/ui/input/mySelect";
 import { productSchema, ProductType } from "../types";
 import { useValidation } from "@/hooks/useValidation";
-import { backendFetcher } from "@/libs/backendFetcher";
+import { fetcher } from "@/libs/fetcher";
 import { useAlert } from "@/hooks/useAlert";
 import { useProductPage } from "../productPageContext";
 
@@ -40,7 +40,7 @@ export default function Form2() {
       if (!validate(productSchema, data)) {
         return;
       }
-      const result = await backendFetcher.post("/productMange", data);
+      const result = await fetcher.post("/api/master-data/product", data);
       console.log("제품 수정 성공:", result);
       showSuccess("제품이 성공적으로 수정되었습니다.");
     } catch (error) {
