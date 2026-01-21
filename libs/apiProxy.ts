@@ -31,13 +31,29 @@ export async function proxy(
       ...(options.body && { body: JSON.stringify(options.body) }),
     };
 
-    const response = await fetch(
-      `${BACKEND_URL}${options.endpoint}`,
-      fetchOptions
-    );
+    const url = `${BACKEND_URL}${options.endpoint}`;
+
+    // 요청 로깅
+    console.log("API 요청:", {
+      url,
+      method: options.method || "GET",
+      headers: {
+        ...fetchOptions.headers,
+        Authorization: "Bearer [HIDDEN]",
+      },
+      body: options.body,
+    });
+
+    const response = await fetch(url, fetchOptions);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
+      console.log("API 응답 (실패):", {
+        url,
+        status: response.status,
+        statusText: response.statusText,
+        error: errorData,
+      });
       return NextResponse.json(
         { error: errorData.error || "요청에 실패했습니다." },
         { status: response.status }
@@ -47,13 +63,27 @@ export async function proxy(
     const contentType = response.headers.get("content-type");
     if (contentType && contentType.includes("application/json")) {
       const data = await response.json();
+      console.log("API 응답 (성공):", {
+        url,
+        status: response.status,
+        data,
+      });
       return NextResponse.json(data);
     } else {
       const text = await response.text();
+      console.log("API 응답 (성공):", {
+        url,
+        status: response.status,
+        text,
+      });
       return NextResponse.json({ message: text });
     }
   } catch (error) {
-    console.error("API 프록시 오류:", error);
+    console.error("API 프록시 오류:", {
+      url: `${BACKEND_URL}${options.endpoint}`,
+      method: options.method || "GET",
+      error,
+    });
     return NextResponse.json(
       { error: "요청 처리 중 오류가 발생했습니다." },
       { status: 500 }

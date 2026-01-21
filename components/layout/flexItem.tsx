@@ -11,7 +11,12 @@ export default function FlexItem({
   flex = 1,
   className = "",
 }: FlexItemProps) {
-  const flexStyle = typeof flex === "number" ? { flex } : {};
+  const flexStyle =
+    typeof flex === "number"
+      ? { flex }
+      : typeof flex === "string"
+        ? { width: flex, flexShrink: 0 }
+        : {};
 
   return (
     <div className={`h-full ${className}`} style={flexStyle}>

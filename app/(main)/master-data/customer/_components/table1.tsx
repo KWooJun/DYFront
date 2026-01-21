@@ -12,9 +12,9 @@ export default function Table1() {
   const { floor } = useHeight(210);
   const { selectedRow, setSelectedRow, clientFilters, setFacetedValues } =
     useCustomerPage();
-  const { data, error, isLoading } = useSWR<CustomerType[]>(
+  const { data, isLoading } = useSWR<CustomerType[]>(
     "/api/master-data/customer",
-    fetcher.get
+    fetcher.get,
   );
 
   const columns = [

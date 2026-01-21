@@ -9,7 +9,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     return (
       <input
         ref={ref}
-        className={`w-full px-2 py-1 bg-white border border-gray-300 rounded disabled:bg-gray-100 ${className}`}
+        className={`w-full px-2 py-1 bg-white border border-gray-300 rounded disabled:bg-gray-200 ${className}`}
         {...props}
       />
     );
