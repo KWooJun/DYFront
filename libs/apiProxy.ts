@@ -10,7 +10,7 @@ interface ProxyOptions {
 
 export async function proxy(
   request: NextRequest,
-  options: ProxyOptions
+  options: ProxyOptions,
 ): Promise<NextResponse> {
   try {
     const token = request.cookies.get("token")?.value;
@@ -18,7 +18,7 @@ export async function proxy(
     if (!token) {
       return NextResponse.json(
         { error: "인증이 필요합니다." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -39,7 +39,6 @@ export async function proxy(
       method: options.method || "GET",
       headers: {
         ...fetchOptions.headers,
-        Authorization: "Bearer [HIDDEN]",
       },
       body: options.body,
     });
@@ -56,7 +55,7 @@ export async function proxy(
       });
       return NextResponse.json(
         { error: errorData.error || "요청에 실패했습니다." },
-        { status: response.status }
+        { status: response.status },
       );
     }
 
@@ -86,7 +85,7 @@ export async function proxy(
     });
     return NextResponse.json(
       { error: "요청 처리 중 오류가 발생했습니다." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -49,7 +49,7 @@ export const PATH = [
     children: [
       { no: 5, text: "입고정보 등록", path: `${MAIN["receiving"]}/register` },
       { no: 6, text: "입고검사", path: `${MAIN["receiving"]}/inspection` },
-      { no: 7, text: "수리설계", path: `${MAIN["receiving"]}/` },
+      { no: 7, text: "수리설계", path: `${MAIN["receiving"]}/repair-plan` },
     ],
   },
   {

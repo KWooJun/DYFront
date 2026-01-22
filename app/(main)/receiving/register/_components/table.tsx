@@ -1,0 +1,46 @@
+"use client";
+
+import useSWR from "swr";
+import { ReceivingType } from "../types";
+import { fetcher } from "@/libs/fetcher";
+import Spinner from "@/components/ui/spinners";
+import MainTable from "@/components/ui/mainTable";
+import { usePage } from "../context";
+
+export default function Table() {
+  const { selectedRow, setSelectedRow } = usePage();
+  const { data, isLoading } = useSWR<ReceivingType[]>(
+    "/api/receiving/register",
+    fetcher.get,
+  );
+  // const {floor} = useHeight()
+  const columns = [
+    { accessorKey: "projectId", header: "프로젝트ID" },
+    { accessorKey: "productName", header: "제품명" },
+    { accessorKey: "ratedCapacity", header: "정격용량" },
+    { accessorKey: "productId", header: "제품명" },
+    { accessorKey: "customerName", header: "거래처명" },
+    { accessorKey: "departmentName", header: "부서명" },
+    { accessorKey: "storeDate", header: "입고일" },
+    { accessorKey: "expectedDeliveryDate", header: "납품예정일" },
+    { accessorKey: "lastRepairDate", header: "최근수리일자" },
+    { accessorKey: "stockingReason", header: "입고사유" },
+    { accessorKey: "remark", header: "비고" },
+  ];
+
+  const handleRowClick = (row: ReceivingType) => {
+    setSelectedRow(row);
+  };
+
+  return (
+    <div className="relative flex-1">
+      {isLoading && <Spinner />}
+      <MainTable
+        data={data || []}
+        columns={columns}
+        onRowClick={handleRowClick}
+        selectedRowId={selectedRow?.id}
+      />
+    </div>
+  );
+}

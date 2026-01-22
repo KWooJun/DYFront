@@ -18,11 +18,7 @@ export default function Table() {
     fetcher.get,
   );
   const { floor } = useHeight(110);
-
-  useEffect(() => {
-    console.log("selectedTree", selectedTree);
-  }, [selectedTree]);
-
+  
   const columns = [
     { accessorKey: "commonGroup", header: "그룹" },
     { accessorKey: "code", header: "코드" },

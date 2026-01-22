@@ -8,7 +8,7 @@ import {
   SetStateAction,
 } from "react";
 
-interface ReceivingRegisterPageContextType {
+interface ContextType {
   clientFilters: any;
   facetedValues: any;
   setFacetedValues: Dispatch<SetStateAction<any>>;
@@ -17,14 +17,9 @@ interface ReceivingRegisterPageContextType {
   setSelectedRow: Dispatch<SetStateAction<any>>;
 }
 
-const ReceivingRegisterPageContext =
-  createContext<ReceivingRegisterPageContextType | null>(null);
+const Context = createContext<ContextType | null>(null);
 
-export function ReceivingRegisterPageProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function ContextProvider({ children }: { children: React.ReactNode }) {
   const [selectedRow, setSelectedRow] = useState({});
   const [clientFilters, setClientFilters] = useState({});
   const [facetedValues, setFacetedValues] = useState({});
@@ -43,19 +38,13 @@ export function ReceivingRegisterPageProvider({
     setSelectedRow,
   };
 
-  return (
-    <ReceivingRegisterPageContext.Provider value={value}>
-      {children}
-    </ReceivingRegisterPageContext.Provider>
-  );
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-export function useReceivingRegisterPage() {
-  const context = useContext(ReceivingRegisterPageContext);
+export function usePage() {
+  const context = useContext(Context);
   if (!context) {
-    throw new Error(
-      "useReceivingRegisterPage must be used within a ReceivingRegisterPageProvider",
-    );
+    throw new Error("use must be used within a Provider");
   }
   return context;
 }

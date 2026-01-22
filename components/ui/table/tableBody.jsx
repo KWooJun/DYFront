@@ -152,7 +152,12 @@ export const TableBody = ({
                 ${row.depth > 0 ? "bg-gray-25" : ""}
               `}
                 onClick={
-                  onRowClick ? () => onRowClick(row.original) : undefined
+                  onRowClick
+                    ? () => {
+                        console.log("행선택", row.original);
+                        onRowClick(row.original);
+                      }
+                    : undefined
                 }
               >
                 {row
@@ -194,9 +199,9 @@ export const TableBody = ({
                                 (c) =>
                                   !table
                                     .getState()
-                                    .grouping.includes(c.column.id)
+                                    .grouping.includes(c.column.id),
                               ),
-                            cell
+                            cell,
                           ),
                           zIndex: 10,
                         }),
@@ -205,7 +210,7 @@ export const TableBody = ({
                       <div className="whitespace-nowrap overflow-hidden text-ellipsis w-full">
                         {flexRender(
                           cell.column.columnDef.cell,
-                          cell.getContext()
+                          cell.getContext(),
                         )}
                       </div>
                     </td>
@@ -250,7 +255,7 @@ export const TableBody = ({
                             {visibleCells.map((cell) => {
                               const columnKey = cell.column.id;
                               const subColumn = subColumns.find(
-                                (sub) => sub.columnKey === columnKey
+                                (sub) => sub.columnKey === columnKey,
                               );
 
                               return (
@@ -270,8 +275,8 @@ export const TableBody = ({
                                   {subColumn?.cell
                                     ? subColumn.cell(item)
                                     : subColumn
-                                    ? getValue(item, subColumn.accessor)
-                                    : ""}
+                                      ? getValue(item, subColumn.accessor)
+                                      : ""}
                                 </td>
                               );
                             })}
@@ -348,9 +353,9 @@ export const TableBody = ({
                                     (c) =>
                                       !table
                                         .getState()
-                                        .grouping.includes(c.column.id)
+                                        .grouping.includes(c.column.id),
                                   ),
-                                cell
+                                cell,
                               ),
                               zIndex: 10,
                             }),
@@ -446,9 +451,9 @@ export const TableBody = ({
                           .getVisibleCells()
                           .filter(
                             (c) =>
-                              !table.getState().grouping.includes(c.column.id)
+                              !table.getState().grouping.includes(c.column.id),
                           ),
-                        cell
+                        cell,
                       ),
                       zIndex: 30,
                     }),

@@ -1,41 +1,72 @@
-import { FormInput, FormRowController, FormTable } from "@/components/ui/form";
-import { formatPhoneNumber } from "@/libs/formatter";
-import { Control } from "react-hook-form";
+"use client";
 
-interface Form2Props {
-  control: Control<any>;
-  index?: number;
-}
+import {
+  FormInput,
+  FormNumberInput,
+  FormRowController,
+  FormTable,
+} from "@/components/ui/form";
+import { useValidation } from "@/hooks/useValidation";
+import { useForm } from "react-hook-form";
+import { ReceivingSchema, ReceivingType } from "../types";
+import "@/libs/date";
+import { fetcher } from "@/libs/fetcher";
+import { useAlert } from "@/hooks/useAlert";
+import FormDateInput from "@/components/ui/form/FormDateInput";
+import { usePage } from "../context";
 
-export default function Form2({ control, index }: Form2Props) {
-  const getFieldName = (fieldName: string) => {
-    return index !== undefined ? `managers.${index}.${fieldName}` : fieldName;
+export default function Form2() {
+  const date = new Date();
+  const { validate } = useValidation();
+  const { showSuccess, showError } = useAlert();
+  const { selectedRow } = usePage();
+
+  const { control, handleSubmit } = useForm<ReceivingType>({
+    defaultValues: {
+      id: selectedRow.id || 0,
+      productId: selectedRow.productId || 0,
+      storeDate: selectedRow.storeDate || "",
+      expectedDeliveryDate: selectedRow.expectedDeliveryDate || "",
+      stockingReason: selectedRow.stockingReason || "",
+      storeDivision: selectedRow.storeDivision || "",
+      testDate: selectedRow.testDate || "",
+      managerId: selectedRow.managerId || 0,
+    },
+  });
+
+  const onSubmit = async (data: ReceivingType) => {
+    try {
+      if (!validate(ReceivingSchema, data)) return;
+      await fetcher.post(`/api/receiving/register`, data);
+      showSuccess("입고정보가 성공적으로 수정되었습니다.");
+    } catch (error) {
+      showError(
+        error instanceof Error
+          ? error.message
+          : "입고정보 수정에 실패했습니다.",
+      );
+    }
   };
 
   return (
-    <FormTable noForm>
+    <FormTable onSubmit={handleSubmit(onSubmit)}>
       <FormRowController
         control={control}
         fields={[
           {
-            name: getFieldName("name"),
-            label: "이름",
-            children: <FormInput />,
+            name: "productId",
+            label: "제품명",
+            children: <FormNumberInput />,
           },
           {
-            name: getFieldName("position"),
-            label: "직급",
-            children: <FormInput />,
+            name: "storeDate",
+            label: "입고일",
+            children: <FormDateInput />,
           },
           {
-            name: getFieldName("department_name"),
-            label: "부서명",
-            children: <FormInput />,
-          },
-          {
-            name: getFieldName("role"),
-            label: "직무",
-            children: <FormInput />,
+            name: "expectedDeliveryDate",
+            label: "납품예정일",
+            children: <FormDateInput />,
           },
         ]}
       />
@@ -43,15 +74,30 @@ export default function Form2({ control, index }: Form2Props) {
         control={control}
         fields={[
           {
-            name: getFieldName("phone_number"),
-            label: "연락처",
+            name: "stockingReason",
+            label: "입고 사유",
             children: <FormInput />,
-            format: formatPhoneNumber,
           },
           {
-            name: getFieldName("email"),
-            label: "이메일",
+            name: "storeDivision",
+            label: "입고분류",
             children: <FormInput />,
+          },
+          {
+            name: "testDate",
+            label: "검사일",
+            children: <FormDateInput />,
+          },
+        ]}
+      />
+
+      <FormRowController
+        control={control}
+        fields={[
+          {
+            name: "managerId",
+            label: "담당자",
+            children: <FormNumberInput />,
           },
         ]}
       />

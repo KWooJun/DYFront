@@ -1,46 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import MyButton from "@/components/ui/myButton";
-// import { useCustomerPage } from "../customerPageContext";
-import { fetcher } from "@/libs/fetcher";
-import { useAlert } from "@/hooks/useAlert";
-import { mutate } from "swr";
+import Link from "next/link";
+import { usePage } from "../context";
 
 export default function Buttons() {
-  const { showError, showConfirm } = useAlert();
-  // const { selectedRow, setSelectedRow } = useCustomerPage();
-
-  const handleDelete = async () => {
-    try {
-      const confirm = await showConfirm(`삭제하시겠습니까?`);
-      if (!confirm.isConfirmed) return;
-      await fetcher.delete(`/api/master-data/customer?id=${selectedRow?.id}`);
-      await mutate("/api/master-data/customer");
-      setSelectedRow(null);
-    } catch (error) {
-      console.error("고객사 삭제 오류:", error);
-      showError("고객사 삭제 실패");
-    }
-  };
-
+  const { selectedRow } = usePage();
   return (
     <span className="flex justify-end gap-2">
-      <Link href="/master-data/customer/new">
+      <Link href={"/receiving/register/new"}>
         <MyButton>등록</MyButton>
       </Link>
-      <Link href={`/master-data/customer/edit/${selectedRow?.id || ""}`}>
-        <MyButton variant="success" disabled={!selectedRow?.id}>
-          수정
-        </MyButton>
+
+      <Link href={`/receiving/register/edit/${selectedRow?.id}`}>
+        <MyButton variant="success">수정</MyButton>
       </Link>
-      <MyButton
-        variant="danger"
-        disabled={!selectedRow?.id}
-        onClick={() => handleDelete()}
-      >
-        삭제
-      </MyButton>
+
+      <MyButton variant="danger">삭제</MyButton>
     </span>
   );
 }

@@ -1,10 +1,9 @@
-import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import Template from "@/components/layout/template";
 import MainLayout from "@/components/layout/mainLayout";
-import Filter from "./_components/filter";
+import Template from "@/components/layout/template";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Suspense } from "react";
 import Buttons from "./_components/buttons";
-import { ReceivingRegisterPageProvider } from "./receivingRegisterPageContext";
+import { ContextProvider } from "./context";
 
 export default function Layout({
   children,
@@ -14,23 +13,22 @@ export default function Layout({
   modal: React.ReactNode;
 }) {
   return (
-    <ReceivingRegisterPageProvider>
+    <ContextProvider>
       <Template
         title="입고관리"
         subTitle="입고정보 등록"
-        filter={<Filter />}
         actionButtons={<Buttons />}
       >
         <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
       </Template>
       {modal}
-    </ReceivingRegisterPageProvider>
+    </ContextProvider>
   );
 }
 
 function PageSkeleton() {
   return (
-    <MainLayout direction="row" gap={4} wrap={false}>
+    <MainLayout>
       <Skeleton />
     </MainLayout>
   );

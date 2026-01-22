@@ -1,35 +1,67 @@
-"use client";
+import {
+  FormInput,
+  FormNumberInput,
+  FormRowController,
+  FormTable,
+} from "@/components/ui/form";
+import { useValidation } from "@/hooks/useValidation";
+import { useForm } from "react-hook-form";
+import { ReceivingSchema, ReceivingType } from "../types";
+import "@/libs/date";
+import { fetcher } from "@/libs/fetcher";
+import { useAlert } from "@/hooks/useAlert";
+import FormDateInput from "@/components/ui/form/FormDateInput";
 
-import { Control } from "react-hook-form";
-import { FormTable, FormRowController, FormInput } from "@/components/ui/form";
-import { formatBusinessNumber, formatPhoneNumber } from "@/libs/formatter";
-import MySelect from "@/components/ui/input/mySelect";
+export default function Form1() {
+  const date = new Date();
+  const { validate } = useValidation();
+  const { showSuccess, showError } = useAlert();
 
-interface FormProps {
-  control: Control<any>;
-}
+  const { control, handleSubmit } = useForm<ReceivingType>({
+    defaultValues: {
+      productId: 0,
+      storeDate: "",
+      expectedDeliveryDate: "",
+      stockingReason: "",
+      storeDivision: "",
+      testDate: "",
+      managerId: 0,
+    },
+  });
 
-export default function Form({ control }: FormProps) {
+  const onSubmit = async (data: ReceivingType) => {
+    try {
+      if (!validate(ReceivingSchema, data)) return;
+      await fetcher.post(`/api/receiving/register`, data);
+      showSuccess("입고정보가 성공적으로 등록되었습니다.");
+    } catch (error) {
+      showError(
+        error instanceof Error
+          ? error.message
+          : "입고정보 등록에 실패했습니다.",
+      );
+    }
+  };
+
   return (
-    <FormTable noForm>
+    <FormTable onSubmit={handleSubmit(onSubmit)}>
       <FormRowController
         control={control}
         fields={[
           {
-            name: "customer_name",
-            label: "업체명",
-            children: <FormInput />,
+            name: "productId",
+            label: "제품명",
+            children: <FormNumberInput />,
           },
           {
-            name: "business_number",
-            label: "사업자등록번호",
-            children: <FormInput />,
-            format: formatBusinessNumber,
+            name: "storeDate",
+            label: "입고일",
+            children: <FormDateInput />,
           },
           {
-            name: "representative_name",
-            label: "대표자명",
-            children: <FormInput />,
+            name: "expectedDeliveryDate",
+            label: "납품예정일",
+            children: <FormDateInput />,
           },
         ]}
       />
@@ -37,44 +69,30 @@ export default function Form({ control }: FormProps) {
         control={control}
         fields={[
           {
-            name: "account_number",
-            label: "계좌번호",
+            name: "stockingReason",
+            label: "입고 사유",
             children: <FormInput />,
           },
           {
-            name: "contact",
-            label: "전화번호",
+            name: "storeDivision",
+            label: "입고분류",
             children: <FormInput />,
-            format: formatPhoneNumber,
           },
           {
-            name: "fax",
-            label: "FAX",
-            children: <FormInput />,
-            format: formatPhoneNumber,
+            name: "testDate",
+            label: "검사일",
+            children: <FormDateInput />,
           },
         ]}
       />
+
       <FormRowController
         control={control}
         fields={[
           {
-            name: "address",
-            label: "주소",
-            children: <FormInput />,
-          },
-          {
-            name: "is_active",
-            label: "사용여부",
-            children: (
-              <MySelect
-                options={[
-                  { label: "사용", value: 1 },
-                  { label: "미사용", value: 0 },
-                ]}
-                size="small"
-              />
-            ),
+            name: "managerId",
+            label: "담당자",
+            children: <FormNumberInput />,
           },
         ]}
       />

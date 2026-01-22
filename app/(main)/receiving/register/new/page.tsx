@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function NewCustomerPage() {
-  redirect("/master-data/customer");
+export default function Page() {
+  redirect("/master-data/common-code");
 }
