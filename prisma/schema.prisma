@@ -178,8 +178,8 @@ model store_info {
   project_id               String?                  @db.VarChar(255)
   test_date                DateTime?                @db.Date
   manager_id               BigInt?
-  customer_id              BigInt
   remark                   String?                  @db.VarChar(255)
+  customer_id              BigInt
   base_info_product_manage base_info_product_manage @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FKc0kij7od94ec7rvx9fhhdh48n")
 
   @@index([product_id], map: "FKc0kij7od94ec7rvx9fhhdh48n")
@@ -377,11 +377,11 @@ model store_repair_design {
   id             BigInt    @id @default(autoincrement())
   design_content String?   @db.VarChar(255)
   manager_id     BigInt?
-  measures       String?   @db.VarChar(255)
   problem        String?   @db.VarChar(255)
-  product_id     BigInt?
   store_id       BigInt?
   test_due_date  DateTime? @db.Date
+  product_id     BigInt?
+  measures       String?   @db.VarChar(255)
 }
 
 model delivery_item_delivery {
@@ -406,6 +406,7 @@ model store_electrical_inspection_multiple {
   test_method     String? @db.VarChar(100)
   allowable_limit String? @db.VarChar(100)
   test_result     String? @db.VarChar(100)
+  order           Int?
 }
 
 model store_electrical_inspection_multiple_result {
@@ -462,8 +463,8 @@ model delivery_electro_axial_voltage {
   delivery_id   BigInt?
   drive_end     Float?
   non_drive_end Float?
-  test_method   BigInt?
-  allow_limit   BigInt?
+  test_method   String? @db.VarChar(255)
+  allow_limit   String? @db.VarChar(255)
   test_result   String? @db.VarChar(255)
 }
 
@@ -473,12 +474,6 @@ model delivery_electro_index {
   name        String? @db.VarChar(255)
   value       Float?
   unit        String? @db.VarChar(255)
-  allow_limit BigInt?
-  min1        Float?
-  min10       Float?
-  pi          Float?
-  test_method BigInt?
-  test_result BigInt?
 }
 
 model delivery_electro_insulation {
@@ -487,17 +482,14 @@ model delivery_electro_insulation {
   name        String? @db.VarChar(255)
   value       Float?
   unit        String? @db.VarChar(255)
-  allow_limit BigInt?
-  test_method BigInt?
-  test_result BigInt?
 }
 
 model delivery_electro_insulation_pressure {
   id          BigInt  @id @default(autoincrement())
   delivery_id BigInt?
   value       Float?
-  test_method BigInt?
-  allow_limit BigInt?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
   test_result String? @db.VarChar(255)
 }
 
@@ -506,23 +498,22 @@ model delivery_electro_no_lead {
   delivery_id BigInt?
   name        String? @db.VarChar(255)
   value       Float?
-  unit        String? @db.VarChar(255)
 }
 
 model delivery_electro_wind {
   id          BigInt  @id @default(autoincrement())
   delivery_id BigInt?
   name        String? @db.VarChar(255)
-  unit        String? @db.VarChar(255)
   value       Float?
+  unit        String? @db.VarChar(255)
 }
 
 model delivery_electro_wind_test {
   id          BigInt  @id @default(autoincrement())
-  allow_limit BigInt?
-  test_method BigInt?
-  test_result String? @db.VarChar(255)
   wind_id     BigInt?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
+  test_result String? @db.VarChar(255)
 }
 
 model delivery_inspection {
@@ -535,41 +526,44 @@ model delivery_inspection {
 model delivery_etc {
   id          BigInt  @id @default(autoincrement())
   delivery_id BigInt?
-  nameplate   String? @db.VarChar(255)
-  surface     String? @db.VarChar(255)
   value       Float?
+  nameplate   String? @db.VarChar(255)
   painting    String? @db.VarChar(255)
+  surface     String? @db.VarChar(255)
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
+  test_result String? @db.VarChar(255)
 }
 
 model delivery_machine_roundness {
   id          BigInt  @id @default(autoincrement())
-  allow_limit BigInt?
   delivery_id BigInt?
-  test_method BigInt?
-  test_result String? @db.VarChar(255)
   value0      Float?
+  value90     Float?
   value180    Float?
   value270    Float?
-  value90     Float?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
+  test_result String? @db.VarChar(255)
 }
 
 model delivery_machine_vibration {
   id              BigInt  @id @default(autoincrement())
-  allow_limit     BigInt?
+  delivery_id     BigInt?
   amplitude_h     Float?
   amplitude_s     Float?
   amplitude_v     Float?
-  delivery_id     BigInt?
+  speed_h         Float?
+  speed_s         Float?
+  speed_v         Float?
   non_amplitude_h Float?
   non_amplitude_s Float?
   non_amplitude_v Float?
   non_speed_h     Float?
   non_speed_s     Float?
   non_speed_v     Float?
-  speed_h         Float?
-  speed_s         Float?
-  speed_v         Float?
-  test_method     BigInt?
+  test_method     String? @db.VarChar(255)
+  allow_limit     String? @db.VarChar(255)
   test_result     String? @db.VarChar(255)
 }
 
@@ -630,38 +624,38 @@ model delivery_repair_history_file {
 
 model delivery_temp_bearing_sensor {
   id          BigInt  @id @default(autoincrement())
+  delivery_id BigInt?
   btd1        Float?
   btd2        Float?
-  allow_limit BigInt?
-  delivery_id BigInt?
-  test_method BigInt?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
   test_result String? @db.VarChar(255)
 }
 
 model delivery_temp_heater_insulation {
   id          BigInt  @id @default(autoincrement())
-  allow_limit BigInt?
   delivery_id BigInt?
-  test_method BigInt?
-  test_result String? @db.VarChar(255)
   value       Float?
   unit        String? @db.VarChar(255)
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
+  test_result String? @db.VarChar(255)
 }
 
 model delivery_temp_heater_wind {
   id          BigInt  @id @default(autoincrement())
-  allow_limit BigInt?
   delivery_id BigInt?
-  test_method BigInt?
-  test_result String? @db.VarChar(255)
   value       Float?
   unit        String? @db.VarChar(255)
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
+  test_result String? @db.VarChar(255)
 }
 
 model delivery_temp_wind_sensor {
   id          BigInt  @id @default(autoincrement())
+  delivery_id BigInt?
   rtd1        Float?
-  rtd10       Float?
   rtd2        Float?
   rtd3        Float?
   rtd4        Float?
@@ -670,9 +664,9 @@ model delivery_temp_wind_sensor {
   rtd7        Float?
   rtd8        Float?
   rtd9        Float?
-  allow_limit BigInt?
-  delivery_id BigInt?
-  test_method BigInt?
+  rtd10       Float?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
   test_result String? @db.VarChar(255)
 }
 
@@ -719,16 +713,16 @@ model store_metal_bearing_inspection {
 model delivery_electro_index_test {
   id          BigInt  @id @default(autoincrement())
   index_id    BigInt?
-  test_method BigInt?
-  allow_limit BigInt?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
   test_result String? @db.VarChar(255)
 }
 
 model delivery_electro_insulation_test {
   id            BigInt  @id @default(autoincrement())
   insulation_id BigInt?
-  test_method   BigInt?
-  allow_limit   BigInt?
+  test_method   String? @db.VarChar(255)
+  allow_limit   String? @db.VarChar(255)
   test_result   String? @db.VarChar(255)
 }
 
@@ -737,22 +731,21 @@ model delivery_electro_load {
   delivery_id BigInt?
   name        String? @db.VarChar(255)
   value       Float?
-  unit        String? @db.VarChar(255)
 }
 
 model delivery_electro_load_test {
   id          BigInt  @id @default(autoincrement())
   load_id     BigInt?
-  test_method BigInt?
-  allow_limit BigInt?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
   test_result String? @db.VarChar(255)
 }
 
 model delivery_electro_no_load_test {
   id          BigInt  @id @default(autoincrement())
   no_load_id  BigInt?
-  test_method BigInt?
-  allow_limit BigInt?
+  test_method String? @db.VarChar(255)
+  allow_limit String? @db.VarChar(255)
   test_result String? @db.VarChar(255)
 }
 
@@ -817,4 +810,36 @@ model store_mechanical_inspection_result {
   allowable_limit String? @db.VarChar(100)
   test_result     String? @db.VarChar(100)
   result          Float?
+}
+
+model material {
+  id                    BigInt    @id @default(autoincrement())
+  material_name         String?   @db.VarChar(50)
+  material_division     String?   @db.VarChar(50)
+  standard              String?   @db.VarChar(50)
+  manufacturing_company String?   @db.VarChar(50)
+  unit                  String?   @db.VarChar(20)
+  created_at            DateTime? @default(dbgenerated("(curdate())")) @db.Date
+}
+
+model material_inventory_management {
+  id            BigInt    @id @default(autoincrement())
+  material_id   BigInt?
+  manager       String?   @db.VarChar(30)
+  quantity      Int?
+  reason        String?   @db.VarChar(100)
+  receipt_date  DateTime? @default(now()) @db.DateTime(0)
+  division      Int?
+  remark        String?   @db.VarChar(100)
+  real_quantity Int?
+}
+
+model material_adjustment {
+  id                BigInt    @id @default(autoincrement())
+  material_id       BigInt?
+  manager           String?   @db.VarChar(50)
+  quantity          Int?
+  existing_quantity Int?
+  reason            String?   @db.VarChar(100)
+  receipt_date      DateTime? @default(now()) @db.DateTime(0)
 }

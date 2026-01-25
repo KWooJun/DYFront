@@ -17,7 +17,15 @@ export default function Table() {
   const columns = [
     { accessorKey: "projectId", header: "프로젝트ID" },
     { accessorKey: "productName", header: "제품명" },
-    { accessorKey: "ratedCapacity", header: "정격용량" },
+    {
+      accessorKey: "ratedCapacity",
+      header: "정격용량",
+      cell: ({ row }: any) => (
+        <span className="flex justify-end">
+          {row.original.ratedCapacity} [kW]
+        </span>
+      ),
+    },
     { accessorKey: "productId", header: "제품명" },
     { accessorKey: "customerName", header: "거래처명" },
     { accessorKey: "departmentName", header: "부서명" },
