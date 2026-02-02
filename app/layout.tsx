@@ -16,8 +16,8 @@ const suit = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "JTI MES",
-  description: "JTI MES",
+  title: "동영엔터프라이즈 MES",
+  description: "동영엔터프라이즈 MES",
 };
 
 export default function RootLayout({
