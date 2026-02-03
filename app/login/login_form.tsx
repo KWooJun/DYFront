@@ -13,7 +13,7 @@ export default function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { userId: "", password: "" },
   });
 
   const onSubmit = async (data: LoginFormData) => {
@@ -42,26 +42,26 @@ export default function LoginForm() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <label
-            htmlFor="id"
+            htmlFor="userId"
             className="block text-sm font-medium text-gray-700"
           >
-            Email
+            아이디
           </label>
         </div>
         <input
-          id="id"
+          id="userId"
           type="text"
-          {...register("email")}
+          {...register("userId")}
           disabled={isSubmitting}
           className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200 text-sm disabled:bg-gray-200"
-          placeholder="이메일을 입력해주세요."
+          placeholder="아이디를 입력해주세요."
           onInput={() => {
             if (authError) setAuthError("");
           }}
         />
-        {errors.email && (
+        {errors.userId && (
           <p className="text-red-500 text-sm mt-1 absolute">
-            {errors.email.message}
+            {errors.userId.message}
           </p>
         )}
         {authError && (
@@ -74,7 +74,7 @@ export default function LoginForm() {
           htmlFor="password"
           className="block text-sm font-medium text-gray-700 mb-2"
         >
-          Password
+          비밀번호
         </label>
         <input
           id="password"

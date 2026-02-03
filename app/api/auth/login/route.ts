@@ -4,22 +4,23 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_API_BACKEND_URL;
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await request.json();
+    const { userId, password } = await request.json();
 
     const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ userId, password }),
     });
 
     if (!response.ok) {
       return NextResponse.json(
         { error: "로그인에 실패했습니다." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
-    const { accessToken, refreshToken, roles, loginStatus, pwChange } = await response.json();
+    const { accessToken, refreshToken, roles, loginStatus, pwChange } =
+      await response.json();
 
     const res = NextResponse.json({
       success: true,
@@ -30,9 +31,9 @@ export async function POST(request: NextRequest) {
 
     res.cookies.set("token", accessToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production", 
-      sameSite: "lax", 
-      maxAge: 60 * 60 * 10, 
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 10,
       path: "/",
     });
 
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
     console.error("로그인 오류:", error);
     return NextResponse.json(
       { error: "로그인 처리 중 오류가 발생했습니다." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
