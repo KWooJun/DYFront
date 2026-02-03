@@ -18,7 +18,7 @@ export default function Layout({
     <CustomerPageProvider>
       <Template
         title="기준정보"
-        subTitle="고객사 등록"
+        subTitle="거래처 등록"
         filter={<Filter />}
         actionButtons={<ActionButtons />}
       >

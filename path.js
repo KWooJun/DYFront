@@ -28,18 +28,18 @@ export const PATH = [
       },
       {
         no: 2,
-        text: "제품등록",
+        text: "제품 등록",
         path: `${MAIN["master-data"]}/product`,
       },
       {
         no: 3,
-        text: "고객사 등록",
+        text: "거래처 관리",
         path: `${MAIN["master-data"]}/customer`,
       },
       {
         no: 4,
-        text: "매입처 등록",
-        path: `${MAIN["master-data"]}/supplier`,
+        text: "원자재 등록",
+        path: `${MAIN["master-data"]}/material`,
       },
     ],
   },

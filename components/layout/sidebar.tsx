@@ -78,7 +78,7 @@ export default function MySidebar() {
                   onClick={() => router.push("/")}
                   className="hover:scale-105 transition cursor-pointer"
                 >
-                  <span className="font-bold text-white">제이티아이</span>
+                  <span className="font-bold text-white">동영엔터프라이즈</span>
 
                   {/* <Logo color="rgb(255,255,255)" width="130" height="30" /> */}
                 </button>
