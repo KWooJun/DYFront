@@ -8,12 +8,14 @@
 
 const MAIN = {
   "master-data": "/master-data",
-  receiving: "/receiving",
-  process: "/process",
+  production: "/production",
+  material: "/material",
   quality: "/quality",
   energy: "/energy",
-  material: "/material",
+  facility: "/facility",
   monitoring: "/monitoring",
+  pop: "/pop",
+  system: "/system",
 };
 
 export const PATH = [
@@ -21,162 +23,91 @@ export const PATH = [
     text: "기준정보",
     path: MAIN["master-data"],
     children: [
-      {
-        no: 1,
-        text: "공통코드",
-        path: `${MAIN["master-data"]}/common-code`,
-      },
-      {
-        no: 2,
-        text: "제품 등록",
-        path: `${MAIN["master-data"]}/product`,
-      },
-      {
-        no: 3,
-        text: "거래처 관리",
-        path: `${MAIN["master-data"]}/customer`,
-      },
-      {
-        no: 4,
-        text: "원자재 등록",
-        path: `${MAIN["master-data"]}/material`,
-      },
+      { no: 1, text: "공통코드", path: `${MAIN["master-data"]}/common-code` },
+      { no: 2, text: "제품 등록", path: `${MAIN["master-data"]}/product` },
+      { no: 3, text: "거래처 관리", path: `${MAIN["master-data"]}/customer` },
+      { no: 4, text: "원자재 등록", path: `${MAIN["master-data"]}/material` },
     ],
   },
   {
-    text: "입고관리",
-    path: `${MAIN["receiving"]}/register`,
+    text: "생산관리",
+    path: `${MAIN["production"]}/production-plan`,
     children: [
-      { no: 5, text: "입고정보 등록", path: `${MAIN["receiving"]}/register` },
-      { no: 6, text: "입고검사", path: `${MAIN["receiving"]}/inspection` },
-      { no: 7, text: "수리설계", path: `${MAIN["receiving"]}/repair-plan` },
+      { no: 5, text: "생산계획", path: `${MAIN["production"]}/production-plan` },
+      { no: 6, text: "생산일보", path: `${MAIN["production"]}/production-report` },
+      { no: 7, text: "기간별/제품별 생산실적조회", path: `${MAIN["production"]}/production-performance` },
+      { no: 8, text: "생산성과 분석", path: `${MAIN["production"]}/production-analysis` },
+      { no: 9, text: "표준운영절차", path: `${MAIN["production"]}/sop` },
     ],
   },
   {
-    text: "공정관리",
-    path: MAIN.process,
+    text: "재고관리",
+    path: MAIN.material,
     children: [
-      { no: 8, text: "작업계획", path: `${MAIN.process}/work-plan` },
-      { no: 9, text: "작업일조", path: `${MAIN.process}/work-schedule` },
-      { no: 10, text: "공정별작업현황", path: `${MAIN.process}/work-status` },
-      {
-        no: 11,
-        text: "생산현황 모니터링",
-        path: `${MAIN.process}/production-monitoring`,
-      },
-      { no: 12, text: "표준운영절차", path: `${MAIN.process}/sop` },
+      { no: 10, text: "자재입고/불출", path: `${MAIN.material}/receipt-issue` },
+      { no: 11, text: "수불관리", path: `${MAIN.material}/stock-management` },
+      { no: 12, text: "재고관리", path: `${MAIN.material}/payment-management` },
+      { no: 13, text: "재고조정", path: `${MAIN.material}/adjustment`},
     ],
   },
   {
-    text: "품질/출고",
+    text: "품질관리",
     path: MAIN.quality,
     children: [
-      { no: 13, text: "출고검사", path: `${MAIN.quality}/shipping-inspection` },
-      { no: 14, text: "품질분석", path: `${MAIN.quality}/quality-analysis` },
-      { no: 15, text: "재공재고", path: `${MAIN.quality}/wip-inventory` },
-      {
-        no: 16,
-        text: "제품출고관리",
-        path: `${MAIN.quality}/shipping-management`,
-      },
-      { no: 17, text: "제품수리이력", path: `${MAIN.quality}/repair-history` },
+      { no: 14, text: "품질검사", path: `${MAIN.quality}/quality-inspection` },
+      { no: 15, text: "품질이력관리", path: `${MAIN.quality}/quality-history` },
+      { no: 16, text: "불량분석", path: `${MAIN.quality}/defective-analysis` },
     ],
   },
   {
     text: "전기에너지",
     path: MAIN.energy,
     children: [
-      {
-        no: 18,
-        text: "종합전력 사용량 정보",
-        path: `${MAIN.energy}/total-usage`,
-      },
-      {
-        no: 19,
-        text: "기간별전력 사용량정보조회",
-        path: `${MAIN.energy}/period-usage`,
-      },
-      {
-        no: 20,
-        text: "설비별 전력 사용량 정보조회",
-        path: `${MAIN.energy}/equipment-usage`,
-      },
-      {
-        no: 21,
-        text: "AI기반 전기에너지 사용예측/분석",
-        path: `${MAIN.energy}/ai-prediction`,
-      },
+      { no: 17, text: "종합전력 사용량 정보", path: `${MAIN.energy}/total-usage` },
+      { no: 18, text: "기간별전력 사용량정보조회", path: `${MAIN.energy}/period-usage` },
+      { no: 19, text: "설비별 전력 사용량 정보조회", path: `${MAIN.energy}/equipment-usage` },
+      { no: 20, text: "AI기반 전기에너지 사용예측/분석", path: `${MAIN.energy}/ai-prediction` },
     ],
   },
   {
-    text: "자재관리",
-    path: MAIN.iventory,
+    text: "설비관리",
+    path: MAIN.facility,
     children: [
-      {
-        no: 22,
-        text: "자재품목등록",
-        path: `${MAIN.iventory}/item-registration`,
-      },
-      { no: 23, text: "자재입고/불출", path: `${MAIN.iventory}/receipt-issue` },
-      { no: 24, text: "수불관리", path: `${MAIN.iventory}/stock-management` },
-      {
-        no: 25,
-        text: "실사재고조정",
-        path: `${MAIN.iventory}/inventory-adjustment`,
-      },
+      { no: 21, text: "설비등록", path: `${MAIN.facility}/facility-registration` },
+      { no: 22, text: "점검관리", path: `${MAIN.facility}/inspection-management` },
+      { no: 23, text: "고장이력/분석", path: `${MAIN.facility}/fault-history` },
     ],
   },
   {
     text: "모니터링",
     path: MAIN.monitoring,
     children: [
-      {
-        no: 26,
-        text: "KPI 핵심성과지표 모니터링",
-        path: `${MAIN.monitoring}/kpi`,
-      },
+      { no: 24, text: "생산현황 모니터링", path: `${MAIN.monitoring}/production-status` },
+      { no: 25, text: "설비상태 모니터링", path: `${MAIN.monitoring}/facility-status` },
+      { no: 26, text: "실시간재고 모니터링", path: `${MAIN.monitoring}/material-status` },
+      { no: 27, text: "KPI 핵심성과지표 모니터링", path: `${MAIN.monitoring}/kpi` },
     ],
   },
-
+  {
+    text: "POP",
+    path: MAIN.pop,
+    children: [
+      { no: 28, text: "입고/출고 등록", path: `${MAIN.monitoring}/receiving-shipment` },
+      { no: 29, text: "불량/비가동 등록", path: `${MAIN.monitoring}/defective-non-operational` },
+      { no: 30, text: "이상발생등록", path: `${MAIN.monitoring}/abnormal-occurrence` },
+    ],
+  },
   {
     text: "시스템",
     path: MAIN.system,
     children: [
-      {
-        no: 27,
-        text: "사용자 등록",
-        path: `${MAIN.system}/user`,
-      },
-      {
-        no: 28,
-        text: "사용자 그룹권한 관리",
-        path: `${MAIN.system}/user-role`,
-      },
-      {
-        no: 29,
-        text: "그룹 등록",
-        path: `${MAIN.system}/group`,
-      },
-      {
-        no: 30,
-        text: "그룹 권한 설정",
-        path: `${MAIN.system}/group-role`,
-      },
-      {
-        no: 31,
-        text: "시스템 보안",
-        path: `${MAIN.system}/security`,
-      },
-      {
-        no: 32,
-        text: "사용이력 관리",
-        path: `${MAIN.system}/login-history`,
-      },
-      {
-        no: 33,
-        text: "사용자 개인 관리",
-        path: `${MAIN.system}/profile`,
-      },
+      { no: 31, text: "사용자 등록", path: `${MAIN.system}/user` },
+      { no: 32, text: "사용자 그룹권한 관리", path: `${MAIN.system}/user-role` },
+      { no: 33, text: "그룹 등록", path: `${MAIN.system}/group` },
+      { no: 34, text: "그룹 권한 설정", path: `${MAIN.system}/group-role` },
+      { no: 35, text: "시스템 보안", path: `${MAIN.system}/security` },
+      { no: 36, text: "사용이력 관리", path: `${MAIN.system}/login-history` },
+      { no: 37, text: "사용자 개인 관리", path: `${MAIN.system}/profile` },
     ],
   },
 ];
