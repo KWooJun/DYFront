@@ -137,7 +137,6 @@ export default function Table() {
         onRowClick={handleRowClick}
         selectedRowId={selectedRow?.userId}
         pageSize={floor}
-        fitDataRows
       />
     </div>
   );

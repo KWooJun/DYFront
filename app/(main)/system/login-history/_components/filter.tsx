@@ -16,7 +16,7 @@ export default function LoginHistoryFilter() {
 
   const filterOptions = [
     {
-      id: "year",
+      id: "loginYear",
       label: "연도",
       type: "select" as const,
       filterType: "client" as const,
@@ -25,7 +25,7 @@ export default function LoginHistoryFilter() {
   ];
 
   const handleSearch = (filterData: any) => {
-    const year = filterData.client?.year;
+    const year = filterData.client?.loginYear;
     if (year) {
       setSelectedYear(Number(year));
     }
