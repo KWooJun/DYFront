@@ -1,144 +1,129 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import {
-  FormTable,
-  FormRowController,
-  FormInput,
-  FormNumberInput,
-} from "@/components/ui/form";
+import { FormInput, FormRowController, FormTable } from "@/components/ui/form";
 import MySelect from "@/components/ui/input/mySelect";
-import { productSchema, ProductType } from "../types";
+import { useForm } from "react-hook-form";
+import { ProductSchema, ProductType } from "../types";
 import { useValidation } from "@/hooks/useValidation";
-import { fetcher } from "@/libs/fetcher";
 import { useAlert } from "@/hooks/useAlert";
+import { fetcher } from "@/libs/fetcher";
+import { mutate } from "swr";
+import { useRouter } from "next/navigation";
+import useSWR from "swr";
 
 export default function Form1() {
-  const { validate } = useValidation();
-  const { showSuccess, showError } = useAlert();
+    const { validate } = useValidation();
+    const { showSuccess, showError } = useAlert();
+    const router = useRouter();
 
-  const { control, handleSubmit } = useForm<ProductType>({
-    defaultValues: {
-      productName: "",
-      customerName: "",
-      departmentName: "",
-      manufacturingCompany: "",
-      manufacturingDate: 0,
-      serialNumber: "",
-      ratedCapacity: 0,
-      ratedVoltage: 0,
-      ratedBattle: 0,
-      insulationGrade: "",
-    },
-  });
+    const { data: materialsData } = useSWR<{ id: number; materialsName: string }[]>(
+        "/api/master-data/product/materials-name",
+        fetcher.get,
+    );
 
-  const onSubmit = async (data: ProductType) => {
-    try {
-      if (!validate(productSchema, data)) {
-        return;
-      }
-      const result = await fetcher.post("/api/master-data/product", data);
-      console.log("제품 등록 성공:", result);
-      showSuccess("제품이 성공적으로 등록되었습니다.");
-    } catch (error) {
-      console.error("고객사 등록 오류:", error);
-      showError(
-        error instanceof Error ? error.message : "고객사 등록에 실패했습니다.",
-      );
-    }
-  };
+    const { data: categoryData } = useSWR<{ id: number; categoryName: string }[]>(
+        "/api/master-data/product/category-name",
+        fetcher.get,
+    );
 
-  return (
-    <FormTable onSubmit={handleSubmit(onSubmit)}>
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: "customerName",
-            label: "업체명",
-            children: <FormInput />,
-          },
-          {
-            name: "departmentName",
-            label: "부서명",
-            children: <FormInput />,
-          },
-        ]}
-      />
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: "productName",
-            label: "제품명",
-            children: <FormInput />,
-          },
-          {
-            name: "manufacturingCompany",
-            label: "제조사",
-            children: <FormInput />,
-          },
-          {
-            name: "manufacturingDate",
-            label: "제조연도",
-            children: (
-              <MySelect
-                size="small"
-                options={Array.from(
-                  { length: new Date().getFullYear() - 1990 + 1 },
-                  (_, i) => {
-                    const year = 1990 + i;
-                    return { label: String(year), value: year };
-                  },
-                )}
-              />
-            ),
-          },
-          {
-            name: "serialNumber",
-            label: "일련번호",
-            children: <FormInput />,
-          },
-        ]}
-      />
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: "ratedVoltage",
-            label: "정격전압 [V]",
-            children: <FormNumberInput maxDigits={4} />,
-          },
-          {
-            name: "ratedBattle",
-            label: "정격전류 [A]",
-            children: <FormNumberInput maxDigits={2} />,
-          },
-          {
-            name: "ratedCapacity",
-            label: "정격용량 [kVA]",
-            children: <FormNumberInput maxDigits={3} />,
-          },
-          {
-            name: "insulationGrade",
-            label: "절연등급",
-            children: (
-              <MySelect
-                size="small"
-                options={[
-                  { label: "Y", value: "Y" },
-                  { label: "A", value: "A" },
-                  { label: "E", value: "E" },
-                  { label: "B", value: "B" },
-                  { label: "F", value: "F" },
-                  { label: "H", value: "H" },
-                  { label: "C", value: "C" },
+    const { control, handleSubmit } = useForm<ProductType>({
+        defaultValues: {
+            commonCategoryId: 0,
+            materialsId: 0,
+            productName: "",
+            width: 0,
+            depth: 0,
+            height: 0,
+            unit: "",
+            weight: null,
+            note: "",
+        },
+    });
+
+    const onSubmit = async (data: ProductType) => {
+        try {
+            if (!validate(ProductSchema, data)) return;
+
+            await fetcher.post("/api/master-data/product", {
+                commonCategoryId: data.commonCategoryId,
+                width: data.width,
+                depth: data.depth,
+                height: data.height,
+                materialsId: data.materialsId,
+                productName: data.productName,
+                unit: data.unit,
+                weight: data.weight,
+                note: data.note,
+            });
+
+            showSuccess("제품이 성공적으로 등록되었습니다.");
+            mutate("/api/master-data/product");
+            router.back();
+        } catch (error) {
+            showError(
+                error instanceof Error ? error.message : "제품 등록에 실패했습니다.",
+            );
+        }
+    };
+
+    return (
+        <FormTable onSubmit={handleSubmit(onSubmit)}>
+            <FormRowController
+                control={control}
+                fields={[
+                    {
+                        name: "commonCategoryId",
+                        label: "품목",
+                        children: (
+                            <MySelect
+                                size="small"
+                                options={(categoryData || []).map((c) => ({
+                                    label: c.categoryName,
+                                    value: c.id,
+                                }))}
+                            />
+                        ),
+                    },
+                    {
+                        name: "productName",
+                        label: "품명",
+                        children: <FormInput />,
+                    },
+                    { name: "unit", label: "규격단위", children: <FormInput /> },
                 ]}
-              />
-            ),
-          },
-        ]}
-      />
-    </FormTable>
-  );
+            />
+            <FormRowController
+                control={control}
+                fields={[
+                    { name: "width", label: "가로", children: <FormInput type="number" /> },
+                    { name: "depth", label: "세로", children: <FormInput type="number" /> },
+                    { name: "height", label: "두께", children: <FormInput type="number" /> },
+                ]}
+            />
+            <FormRowController
+                control={control}
+                fields={[
+                    { name: "weight", label: "무게", children: <FormInput type="number" /> },
+                    {
+                        name: "materialsId",
+                        label: "원자재",
+                        children: (
+                            <MySelect
+                                size="small"
+                                options={(materialsData || []).map((m) => ({
+                                    label: m.materialsName,
+                                    value: m.id,
+                                }))}
+                            />
+                        ),
+                    },
+                    {
+                        name: "note",
+                        label: "비고",
+                        children: <FormInput />,
+                    },
+                ]}
+            />
+        </FormTable>
+    );
 }

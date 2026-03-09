@@ -1,60 +1,27 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useState,
-  Dispatch,
-  SetStateAction,
-} from "react";
+import { createContext, useContext, useState } from "react";
+import { ProductType } from "./types";
 
-interface ProductPageContextType {
-  clientFilters: any;
-  facetedValues: any;
-  setFacetedValues: Dispatch<SetStateAction<any>>;
-  onSearch: (filterData: any) => void;
-  selectedRow: any;
-  setSelectedRow: Dispatch<SetStateAction<any>>;
-}
+type ProductPageContextType = {
+  selectedRow: ProductType | null;
+  setSelectedRow: (row: ProductType | null) => void;
+};
 
-const ProductPageContext = createContext<ProductPageContextType | null>(null);
+const ProductPageContext = createContext<ProductPageContextType>({
+  selectedRow: null,
+  setSelectedRow: () => {},
+});
 
-export function ProductPageProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [selectedRow, setSelectedRow] = useState({});
-  const [clientFilters, setClientFilters] = useState({});
-  const [facetedValues, setFacetedValues] = useState({});
-
-  const onSearch = (filterData: any) => {
-    console.log("필터 변경:", filterData);
-    setClientFilters(filterData.client);
-  };
-
-  const value = {
-    clientFilters,
-    facetedValues,
-    setFacetedValues,
-    onSearch,
-    selectedRow,
-    setSelectedRow,
-  };
-
+export function ProductPageProvider({ children }: { children: React.ReactNode }) {
+  const [selectedRow, setSelectedRow] = useState<ProductType | null>(null);
   return (
-    <ProductPageContext.Provider value={value}>
-      {children}
-    </ProductPageContext.Provider>
+      <ProductPageContext.Provider value={{ selectedRow, setSelectedRow }}>
+        {children}
+      </ProductPageContext.Provider>
   );
 }
 
 export function useProductPage() {
-  const context = useContext(ProductPageContext);
-  if (!context) {
-    throw new Error(
-      "useProductPage must be used within a ProductPageProvider"
-    );
-  }
-  return context;
+  return useContext(ProductPageContext);
 }

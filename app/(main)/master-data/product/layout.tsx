@@ -18,7 +18,7 @@ export default function Layout({
     <ProductPageProvider>
       <Template
         title="기준정보"
-        subTitle="제품 등록"
+        subTitle="제품 마스터"
         // filter={<Filter />}
         actionButtons={<Buttons />}
       >

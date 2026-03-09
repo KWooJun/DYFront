@@ -1,107 +1,52 @@
 "use client";
 
 import MainTable from "@/components/ui/mainTable";
-import useSWR from "swr";
-import { ProductType } from "../types";
-import { fetcher } from "@/libs/fetcher";
 import Spinner from "@/components/ui/spinners";
+import { fetcher } from "@/libs/fetcher";
+import useSWR from "swr";
 import { useProductPage } from "../productPageContext";
+import { ProductType } from "../types";
+import { useHeight } from "@/hooks/useHeight";
 
 export default function Table() {
-  const { data, error, isLoading } = useSWR<ProductType[]>(
-    "/api/master-data/product",
-    fetcher.get,
+  const { selectedRow, setSelectedRow } = useProductPage();
+  const { data, isLoading } = useSWR<ProductType[]>(
+      "/api/master-data/product",
+      fetcher.get,
   );
-  const { selectedRow, setSelectedRow, clientFilters, setFacetedValues } =
-    useProductPage();
-  const handleRowClick = (row: ProductType) => {
-    setSelectedRow(row);
-  };
+  const { floor } = useHeight(110);
+
   const columns = [
     {
-      accessorKey: "productName",
-      header: "제품명",
-      cell: ({ row }: any) => (
-        <span className="flex justify-start">{row.original.productName}</span>
-      ),
+      accessorKey: "type",
+      header: "구분",
+      cell: () => "완제품",
     },
+    { accessorKey: "categoryName", header: "품목" },
+    { accessorKey: "productName", header: "품명" },
     {
-      accessorKey: "customerName",
-      header: "업체명",
-      cell: ({ row }: any) => (
-        <span className="flex justify-start">{row.original.customerName}</span>
-      ),
+      accessorKey: "size",
+      header: "규격",
+      cell: ({ row }: any) =>
+          `${row.original.width ?? 0} * ${row.original.depth ?? 0} * ${row.original.height ?? 0}`,
     },
-    {
-      accessorKey: "departmentName",
-      header: "부서명",
-    },
-    {
-      accessorKey: "manufacturingCompany",
-      header: "제조사",
-      meta: { width: "100px" },
-    },
-    {
-      accessorKey: "manufacturingDate",
-      header: "제조연도",
-      meta: { width: "70px" },
-    },
-    {
-      accessorKey: "serialNumber",
-      header: "일련번호",
-      cell: ({ row }: any) => (
-        <span className="flex justify-start">{row.original.serialNumber}</span>
-      ),
-      meta: { width: "120px" },
-    },
-    {
-      accessorKey: "ratedVoltage",
-      header: "정격전압",
-      cell: ({ row }: any) => (
-        <span className="flex justify-end">
-          {row.original.ratedVoltage.toLocaleString()} [V]
-        </span>
-      ),
-      meta: { width: "90px" },
-    },
-    {
-      accessorKey: "ratedBattle",
-      header: "정격전류",
-      cell: ({ row }: any) => (
-        <span className="flex justify-end">
-          {row.original.ratedBattle.toLocaleString()} [A]
-        </span>
-      ),
-      meta: { width: "90px" },
-    },
-    {
-      accessorKey: "ratedCapacity",
-      header: "정격용량",
-      cell: ({ row }: any) => (
-        <span className="flex justify-end">
-          {row.original.ratedCapacity.toLocaleString()} [kVA]
-        </span>
-      ),
-      meta: { width: "90px" },
-    },
-    {
-      accessorKey: "insulationGrade",
-      header: "절연등급",
-      meta: { width: "90px" },
-    },
-    // { accessorKey: "createdAt" },
+    { accessorKey: "unit", header: "규격단위" },
+    { accessorKey: "weight", header: "무게" },
+    { accessorKey: "materialsName", header: "원자재" },
+    { accessorKey: "createdAt", header: "등록일" },
+    { accessorKey: "note", header: "비고" },
   ];
+
   return (
-    <div className="relative flex-1">
-      {isLoading && <Spinner />}
-      <MainTable
-        columns={columns}
-        data={data || []}
-        onRowClick={handleRowClick}
-        selectedRowId={selectedRow?.id}
-        filters={clientFilters}
-        onFacetedValues={setFacetedValues}
-      />
-    </div>
+      <div className="relative flex-1">
+        {isLoading && <Spinner />}
+        <MainTable
+            data={data || []}
+            onRowClick={(row: ProductType) => setSelectedRow(row)}
+            selectedRowId={selectedRow?.id}
+            columns={columns}
+            pageSize={floor}
+        />
+      </div>
   );
 }
