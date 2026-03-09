@@ -51,7 +51,9 @@ export default function EditSecurityModal() {
         isUsed: parsed.isUsed,
       });
 
-      await mutate("/api/system/security");
+      const updated = await mutate("/api/system/security");
+      const updatedRow = updated?.find((row: any) => row.id === selectedRow?.id);
+      setSelectedRow(updatedRow || null);
       showSuccess("시스템 보안 설정이 성공적으로 수정되었습니다");
       router.back();
     } catch (error) {
