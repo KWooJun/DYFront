@@ -55,7 +55,7 @@ export interface MasterDetailTreeProps<TMaster = any, TDetail = any> {
 }
 
 export default function MasterDetailTree<TMaster = any, TDetail = any>({
-  masterApiUrl = "/api/master-data/common-code/tree",
+  masterApiUrl = "/api/master-data/common-category/tree",
   detailApiUrlBuilder = (masterId: number) =>
     `/api/master-data/common-code?categoryId=${masterId}`,
   transformMasterData,

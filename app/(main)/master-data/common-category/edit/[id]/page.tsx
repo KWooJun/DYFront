@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function Page() {
-  redirect("/master-data/common-code");
+  redirect("/master-data/common-category");
 }

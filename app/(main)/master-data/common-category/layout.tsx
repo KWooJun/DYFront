@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Template from "@/components/layout/template";
 import MainLayout from "@/components/layout/mainLayout";
 import FlexItem from "@/components/layout/flexItem";
-import { CommonCodePageProvider } from "./commonCodePageContext";
+import { CommonCategoryPageProvider } from "./commonCategoryPageContext";
 import Buttons from "./_components/buttons";
 
 export default function Layout({
@@ -14,7 +14,7 @@ export default function Layout({
   modal: React.ReactNode;
 }) {
   return (
-    <CommonCodePageProvider>
+    <CommonCategoryPageProvider>
       <Template
         title="기준정보"
         subTitle="공통코드 등록"
@@ -23,7 +23,7 @@ export default function Layout({
         <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
       </Template>
       {modal}
-    </CommonCodePageProvider>
+    </CommonCategoryPageProvider>
   );
 }
 
