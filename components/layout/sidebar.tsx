@@ -91,7 +91,7 @@ export default function MySidebar() {
                         onClick={() => router.push("/")}
                         className="hover:scale-105 transition cursor-pointer"
                     >
-                      <span className="font-bold text-white">동영엔터프라이즈</span>
+                      <img src="/image/logo.png" alt="동영엔터프라이즈" className="h-8 object-contain" />
                     </button>
                     <div
                         className="mt-2 w-12 h-px opacity-50"
@@ -99,6 +99,20 @@ export default function MySidebar() {
                     />
                   </div>
               )}
+              {/*{isExpanded && (*/}
+              {/*    <div className="transition-all duration-300">*/}
+              {/*      <button*/}
+              {/*          onClick={() => router.push("/")}*/}
+              {/*          className="hover:scale-105 transition cursor-pointer"*/}
+              {/*      >*/}
+              {/*        <span className="font-bold text-white">동영엔터프라이즈</span>*/}
+              {/*      </button>*/}
+              {/*      <div*/}
+              {/*          className="mt-2 w-12 h-px opacity-50"*/}
+              {/*          style={{ backgroundColor: "#fdba74" }}*/}
+              {/*      />*/}
+              {/*    </div>*/}
+              {/*)}*/}
               <button
                   onClick={handleLogout}
                   className={`
@@ -185,42 +199,43 @@ export default function MySidebar() {
                                             : "text-white/60 hover:text-white hover:bg-white/5"
                                     }
                           `}
-                                >
-                                  <span className="block truncate">{subMenu.text}</span>
-                                  {isSubActive && (
-                                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-6" />
-                                  )}
-                                </button>
-                            );
-                          })}
-                        </div>
-                    )}
-                  </div>
-              );
-            })}
-          </div>
+                        >
+                          <span className="block truncate">{subMenu.text}</span>
 
-          <div
-              className="absolute left-5 top-24 w-2 h-2 rounded-full bg-white/20 shadow-inner"
-              style={{ transform: "translateX(-50%)" }}
-          />
-          <div
-              className="absolute left-5 top-40 w-2 h-2 rounded-full bg-white/15 shadow-inner"
-              style={{ transform: "translateX(-50%)" }}
-          />
-          <div
-              className="absolute left-5 top-56 w-2 h-2 rounded-full bg-white/20 shadow-inner"
-              style={{ transform: "translateX(-50%)" }}
-          />
-          <div
-              className="absolute left-5 top-72 w-2 h-2 rounded-full bg-white/15 shadow-inner"
-              style={{ transform: "translateX(-50%)" }}
-          />
-          <div
-              className="absolute left-5 top-88 w-2 h-2 rounded-full bg-white/20 shadow-inner"
-              style={{ transform: "translateX(-50%)" }}
-          />
+                          {isSubActive && (
+                            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-6" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
+
+        <div
+          className="absolute left-5 top-24 w-2 h-2 rounded-full bg-white/20 shadow-inner"
+          style={{ transform: "translateX(-50%)" }}
+        />
+        <div
+          className="absolute left-5 top-40 w-2 h-2 rounded-full bg-white/15 shadow-inner"
+          style={{ transform: "translateX(-50%)" }}
+        />
+        <div
+          className="absolute left-5 top-56 w-2 h-2 rounded-full bg-white/20 shadow-inner"
+          style={{ transform: "translateX(-50%)" }}
+        />
+        <div
+          className="absolute left-5 top-72 w-2 h-2 rounded-full bg-white/15 shadow-inner"
+          style={{ transform: "translateX(-50%)" }}
+        />
+        <div
+          className="absolute left-5 top-88 w-2 h-2 rounded-full bg-white/20 shadow-inner"
+          style={{ transform: "translateX(-50%)" }}
+        />
       </div>
+    </div>
   );
 }
