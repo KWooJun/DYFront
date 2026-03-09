@@ -189,6 +189,10 @@ export default function MainTable({
       const cellValue = row.getValue(columnId);
       return cellValue?.toString().toLowerCase().includes(value.toLowerCase());
     },
+    exactMatch: (row, columnId, value) => {  // 추가
+      if (!value) return true;
+      return row.getValue(columnId) === value;
+    },
   };
 
   // Faceted values 계산 함수

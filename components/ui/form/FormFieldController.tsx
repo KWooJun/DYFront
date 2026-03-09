@@ -43,10 +43,14 @@ export function FormFieldController<
           render={({ field }) => {
             return cloneElement(children, {
               ...field,
-              onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+              onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
                 const value = e.target.value;
                 const formattedValue = format ? format(value) : value;
                 field.onChange(formattedValue);
+                // children에 이미 onChange가 있으면 같이 호출
+                if ((children.props as any).onChange) {
+                  (children.props as any).onChange(e);
+                }
               },
               disabled: disabled || (children.props as any).disabled,
             } as any);
