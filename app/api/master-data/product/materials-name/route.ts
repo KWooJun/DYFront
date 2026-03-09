@@ -1,4 +1,4 @@
-// app/api/master-data/product/materials-name/route.ts
+// app/api/master-data/product/material-name/route.ts
 import { proxy } from "@/libs/apiProxy";
 import { NextRequest } from "next/server";
 

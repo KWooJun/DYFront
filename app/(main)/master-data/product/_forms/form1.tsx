@@ -17,7 +17,7 @@ export default function Form1() {
     const router = useRouter();
 
     const { data: materialsData } = useSWR<{ id: number; materialsName: string }[]>(
-        "/api/master-data/product/materials-name",
+        "/api/master-data/product/material-name",
         fetcher.get,
     );
 
