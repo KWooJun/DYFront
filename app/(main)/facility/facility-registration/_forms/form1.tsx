@@ -50,13 +50,21 @@ export default function Form1({ control, setValue }: FormProps) {
                     },
                     {
                         name: "spec",
-                        label: "사양",
+                        label: "규격",
                         children: <FormInput />,
                     },
                     {
                         name: "processName",
                         label: "공정명",
-                        children: <FormInput />,
+                        children: (
+                            <select
+                                {...control.register("processName")}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="CNC 가동기">CNC 가동기</option>
+                                <option value="사출기">사출기</option>
+                            </select>
+                        ),
                     },
                 ]}
             />
