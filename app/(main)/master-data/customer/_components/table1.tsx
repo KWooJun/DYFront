@@ -1,87 +1,48 @@
 "use client";
 
 import MainTable from "@/components/ui/mainTable";
-import { CustomerType } from "../types";
-import useSWR from "swr";
-import { fetcher } from "@/libs/fetcher";
 import Spinner from "@/components/ui/spinners";
+import { fetcher } from "@/libs/fetcher";
+import useSWR from "swr";
 import { useCustomerPage } from "../customerPageContext";
+import { CustomerType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
 
-export default function Table1() {
-  const { floor } = useHeight(210);
-  const { selectedRow, setSelectedRow, clientFilters, setFacetedValues } =
-    useCustomerPage();
+export default function Table() {
+  const { selectedRow, setSelectedRow, searchKeyword } = useCustomerPage();
   const { data, isLoading } = useSWR<CustomerType[]>(
-    "/api/master-data/customer",
-    fetcher.get,
+      "/api/master-data/customer",
+      fetcher.get,
+  );
+  const { floor } = useHeight(110);
+
+  const filteredData = (data || []).filter((item) =>
+      item.contractorName?.includes(searchKeyword),
   );
 
   const columns = [
-    {
-      accessorKey: "customer_name",
-      header: "업체명",
-      meta: { width: "200px" },
-      cell: ({ row }: any) => (
-        <span className="flex justify-start">{row.original.customer_name}</span>
-      ),
-    },
-    {
-      accessorKey: "business_number",
-      header: "사업자 등록번호",
-      meta: { width: "110px" },
-    },
-    {
-      accessorKey: "representative_name",
-      header: "대표자명",
-      meta: { width: "80px" },
-    },
-    {
-      accessorKey: "contact",
-      header: "전화번호",
-      meta: { width: "120px" },
-    },
-    {
-      accessorKey: "fax",
-      header: "FAX",
-      meta: { width: "120px" },
-    },
-    {
-      accessorKey: "address",
-      header: "주소",
-    },
-    {
-      accessorKey: "account_number",
-      header: "계좌번호",
-      meta: { width: "120px" },
-    },
-    {
-      accessorKey: "is_active",
-      header: "사용여부",
-      meta: { width: "70px" },
-      cell: ({ row }: any) => (
-        <span>{row.original.is_active ? "사용" : "미사용"}</span>
-      ),
-    },
+    { accessorKey: "category", header: "구분" },
+    { accessorKey: "contractorName", header: "거래처명" },
+    { accessorKey: "categoryBusiness", header: "업종" },
+    { accessorKey: "code", header: "사업자번호" },
+    { accessorKey: "bossName", header: "대표자명" },
+    { accessorKey: "phone", header: "전화번호" },
+    { accessorKey: "fax", header: "팩스" },
+    { accessorKey: "address", header: "주소" },
+    { accessorKey: "createdAt", header: "등록일" },
+    { accessorKey: "note", header: "비고" },
   ];
 
-  const handleRowClick = (row: CustomerType) => {
-    setSelectedRow(row);
-  };
-
   return (
-    <div className="relative flex-1">
-      {isLoading && <Spinner />}
-      <MainTable
-        data={data || []}
-        onRowClick={handleRowClick}
-        selectedRowId={selectedRow?.id}
-        columns={columns}
-        className="flex-1"
-        filters={clientFilters}
-        onFacetedValues={setFacetedValues}
-        pageSize={floor}
-      />
-    </div>
+      <div className="relative flex-1">
+        {isLoading && <Spinner />}
+        <MainTable
+            data={filteredData}
+            onRowClick={(row: CustomerType) => setSelectedRow(row)}
+            selectedRowId={selectedRow?.id}
+            columns={columns}
+            pageSize={floor}
+        />
+      </div>
   );
 }

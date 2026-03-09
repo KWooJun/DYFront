@@ -1,57 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
 import { useCustomerPage } from "../customerPageContext";
-import MyFilter from "@/components/ui/myFilter";
 
 export default function Filter() {
-  const { facetedValues, onSearch } = useCustomerPage();
-  const filterOptions = useMemo(() => {
-    return [
-      {
-        id: "customer_name",
-        label: "업체명",
-        type: "input",
-        filterType: "client",
-      },
-      {
-        id: "business_number",
-        label: "사업자 등록번호",
-        type: "input",
-        filterType: "client",
-      },
-      {
-        id: "representative_name",
-        label: "대표자명",
-        type: "input",
-        filterType: "client",
-      },
-      {
-        id: "contact",
-        label: "전화번호",
-        type: "input",
-        filterType: "client",
-      },
-      {
-        id: "fax",
-        label: "FAX",
-        type: "input",
-        filterType: "client",
-      },
-      {
-        id: "address",
-        label: "주소",
-        type: "input",
-        filterType: "client",
-      },
-      {
-        id: "account_number",
-        label: "계좌번호",
-        type: "input",
-        filterType: "client",
-      },
-    ];
-  }, [facetedValues]);
+  const { searchKeyword, setSearchKeyword } = useCustomerPage();
 
-  return <MyFilter filterOptions={filterOptions} onSearch={onSearch} />;
+  return (
+      <input
+          className="px-2 py-1 border border-gray-300 rounded text-sm"
+          placeholder="거래처명 검색"
+          value={searchKeyword}
+          onChange={(e) => setSearchKeyword(e.target.value)}
+      />
+  );
 }

@@ -1,83 +1,99 @@
 "use client";
 
-import { Control } from "react-hook-form";
-import { FormTable, FormRowController, FormInput } from "@/components/ui/form";
-import { formatBusinessNumber, formatPhoneNumber } from "@/libs/formatter";
+import { FormInput, FormRowController, FormTable } from "@/components/ui/form";
 import MySelect from "@/components/ui/input/mySelect";
+import { useForm } from "react-hook-form";
+import { CustomerSchema, CustomerType } from "../types";
+import { useValidation } from "@/hooks/useValidation";
+import { useAlert } from "@/hooks/useAlert";
+import { fetcher } from "@/libs/fetcher";
+import { mutate } from "swr";
+import { useRouter } from "next/navigation";
 
-interface FormProps {
-  control: Control<any>;
-}
+export default function Form1() {
+    const { validate } = useValidation();
+    const { showSuccess, showError } = useAlert();
+    const router = useRouter();
 
-export default function Form({ control }: FormProps) {
-  return (
-    <FormTable noForm>
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: "customer_name",
-            label: "업체명",
-            children: <FormInput />,
-          },
-          {
-            name: "business_number",
-            label: "사업자등록번호",
-            children: <FormInput />,
-            format: formatBusinessNumber,
-          },
-          {
-            name: "representative_name",
-            label: "대표자명",
-            children: <FormInput />,
-          },
-        ]}
-      />
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: "account_number",
-            label: "계좌번호",
-            children: <FormInput />,
-          },
-          {
-            name: "contact",
-            label: "전화번호",
-            children: <FormInput />,
-            format: formatPhoneNumber,
-          },
-          {
-            name: "fax",
-            label: "FAX",
-            children: <FormInput />,
-            format: formatPhoneNumber,
-          },
-        ]}
-      />
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: "address",
-            label: "주소",
-            children: <FormInput />,
-          },
-          {
-            name: "is_active",
-            label: "사용여부",
-            children: (
-              <MySelect
-                options={[
-                  { label: "사용", value: 1 },
-                  { label: "미사용", value: 0 },
+    const { control, handleSubmit } = useForm<CustomerType>({
+        defaultValues: {
+            category: "",
+            code: 0,
+            contractorName: "",
+            bossName: "",
+            phone: "",
+            fax: "",
+            address: "",
+            categoryBusiness: "",
+            note: "",
+        },
+    });
+
+    const onSubmit = async (data: CustomerType) => {
+        console.log("submit data:", data); // 추가
+        try {
+            if (!validate(CustomerSchema, data)) return;
+
+            await fetcher.post("/api/master-data/customer", {
+                category: data.category,
+                code: Number(data.code),  // 명시적 변환
+                contractorName: data.contractorName,
+                bossName: data.bossName,
+                phone: data.phone,
+                fax: data.fax,
+                address: data.address,
+                categoryBusiness: data.categoryBusiness,
+                note: data.note,
+            });
+
+            showSuccess("거래처가 성공적으로 등록되었습니다.");
+            mutate("/api/master-data/customer");
+            router.back();
+        } catch (error) {
+            showError(
+                error instanceof Error ? error.message : "거래처 등록에 실패했습니다.",
+            );
+        }
+    };
+
+    return (
+        <FormTable onSubmit={handleSubmit(onSubmit)}>
+            <FormRowController
+                control={control}
+                fields={[
+                    {
+                        name: "category",
+                        label: "구분",
+                        children: (
+                            <MySelect
+                                size="small"
+                                options={[
+                                    { label: "매입처", value: "매입처" },
+                                    { label: "매출처", value: "매출처" },
+                                ]}
+                            />
+                        ),
+                    },
+                    { name: "contractorName", label: "거래처명", children: <FormInput /> },
+                    { name: "categoryBusiness", label: "업종", children: <FormInput /> },
                 ]}
-                size="small"
-              />
-            ),
-          },
-        ]}
-      />
-    </FormTable>
-  );
+            />
+            <FormRowController
+                control={control}
+                fields={[
+                    { name: "code", label: "사업자번호", children: <FormInput type="number" /> },
+                    { name: "bossName", label: "대표자명", children: <FormInput /> },
+                    { name: "phone", label: "전화번호", children: <FormInput /> },
+                ]}
+            />
+            <FormRowController
+                control={control}
+                fields={[
+                    { name: "fax", label: "팩스", children: <FormInput /> },
+                    { name: "address", label: "주소", children: <FormInput /> },
+                    { name: "note", label: "비고", children: <FormInput /> },
+                ]}
+            />
+        </FormTable>
+    );
 }

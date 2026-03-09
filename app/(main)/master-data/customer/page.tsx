@@ -1,17 +1,10 @@
 import MainLayout from "@/components/layout/mainLayout";
-import Table1 from "./_components/table1";
-import Table2 from "./_components/table2";
-import FlexItem from "@/components/layout/flexItem";
+import Table from "./_components/table1";
 
-export default async function Page() {
-  return (
-    <MainLayout direction="row" gap={4} wrap={false}>
-      <FlexItem flex={1.5}>
-        <Table1 />
-      </FlexItem>
-      <FlexItem flex={1}>
-        <Table2 />
-      </FlexItem>
-    </MainLayout>
-  );
+export default function Page() {
+    return (
+        <MainLayout direction="row" gap={4} wrap={false}>
+            <Table />
+        </MainLayout>
+    );
 }
