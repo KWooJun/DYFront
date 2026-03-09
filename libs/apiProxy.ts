@@ -62,19 +62,26 @@ export async function proxy(
     const contentType = response.headers.get("content-type");
     if (contentType && contentType.includes("application/json")) {
       const data = await response.json();
-      console.log("API 응답 (성공):", {
-        url,
-        status: response.status,
-        data,
-      });
       return NextResponse.json(data);
+    } else if (
+        contentType && (
+            contentType.includes("application/octet-stream") ||
+            contentType.includes("image/") ||
+            contentType.includes("application/pdf") ||
+            contentType.includes("application/zip")
+        )
+    ) {
+      // 바이너리 파일은 그대로 전달
+      const buffer = await response.arrayBuffer();
+      return new NextResponse(buffer, {
+        status: 200,
+        headers: {
+          "Content-Type": contentType,
+          "Content-Disposition": response.headers.get("Content-Disposition") || "",
+        },
+      });
     } else {
       const text = await response.text();
-      console.log("API 응답 (성공):", {
-        url,
-        status: response.status,
-        text,
-      });
       return NextResponse.json({ message: text });
     }
   } catch (error) {
