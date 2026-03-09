@@ -98,7 +98,7 @@ export default function Table() {
 
     const handleRowDoubleClick = (row: MachineFailureType) => {
         if (row.id) {
-            router.push(`/delivery/work-inventory/edit/${row.id}`);
+            router.push(`/facility/fault-history/edit/${row.id}`);
         }
     };
 
