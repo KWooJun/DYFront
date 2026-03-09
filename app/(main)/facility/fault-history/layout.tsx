@@ -17,7 +17,7 @@ export default function Layout({
     return (
         <PageProvider>
             <Template
-                title="설비"
+                title="설비관리"
                 subTitle="고장이력/분석"
                 filter={<Filter />}
                 actionButtons={<ActionButtons />}
