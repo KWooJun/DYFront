@@ -24,6 +24,21 @@ async function handleUnauthorized(errorData: any, retryFn: () => Promise<any>, r
   throw new Error('Unauthorized');
 }
 
+function convertDatesToLocal(data: any): any {
+  if (!data || typeof data !== "object") return data;
+  const result = { ...data };
+  for (const key of Object.keys(result)) {
+    const val = result[key];
+    if (typeof val === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(val)) {
+      // ISO 문자열에서 로컬 시간 그대로 추출 (UTC 변환 없이)
+      const d = new Date(val);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      result[key] = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+  }
+  return result;
+}
+
 async function get<T>(url: string, retryCount = 0): Promise<T> {
   const res = await fetch(url, {
     credentials: 'include',
@@ -50,7 +65,7 @@ async function post<T>(url: string, data: any, retryCount = 0): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(convertDatesToLocal(data)),
   });
 
   if (!res.ok) {
@@ -74,7 +89,7 @@ async function put<T>(url: string, data: any, retryCount = 0): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(convertDatesToLocal(data)),
   });
 
   if (!res.ok) {
@@ -118,7 +133,7 @@ async function patch<T>(url: string, data: any, retryCount = 0): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(convertDatesToLocal(data)),
   });
 
   if (!res.ok) {
@@ -134,6 +149,7 @@ async function patch<T>(url: string, data: any, retryCount = 0): Promise<T> {
 
   return res.json();
 }
+
 
 
 export const fetcher = {

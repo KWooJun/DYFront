@@ -151,12 +151,12 @@ export default function MySidebar() {
                     {/* 헤더 */}
                     <div className="relative p-6 border-b border-white/10 ml-4">
                         <div className="flex flex-col gap-3">
-                            <div className="transition-all duration-300">
+                            <div className="transition-all duration-300 justify-center items-center flex flex-col">
                                 <button
                                     onClick={() => router.push("/")}
                                     className="hover:scale-105 transition cursor-pointer"
                                 >
-                                    <img src="/image/logo.png" alt="동영엔터프라이즈" className="h-8 object-contain" />
+                                    <img src="/image/logo.png" className="h-24 object-contain" />
                                 </button>
                                 <div className="mt-2 w-12 h-px opacity-50" style={{ backgroundColor: "#fdba74" }} />
                             </div>
