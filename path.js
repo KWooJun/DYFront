@@ -92,9 +92,9 @@ export const PATH = [
     text: "POP",
     path: MAIN.pop,
     children: [
-      { no: 28, text: "입고/출고 등록", path: `${MAIN.monitoring}/receiving-shipment` },
-      { no: 29, text: "불량/비가동 등록", path: `${MAIN.monitoring}/defective-non-operational` },
-      { no: 30, text: "이상발생등록", path: `${MAIN.monitoring}/abnormal-occurrence` },
+      { no: 28, text: "입고/출고 등록", path: `${MAIN.pop}/receiving-shipment` },
+      { no: 29, text: "불량/비가동 등록", path: `${MAIN.pop}/defective-non-operational` },
+      { no: 30, text: "이상발생등록", path: `${MAIN.pop}/abnormal-occurrence` },
     ],
   },
   {
