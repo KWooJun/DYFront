@@ -81,7 +81,7 @@ export default function Table() {
 
     const handleRowDoubleClick = (row: DefectiveType) => {
         if (row.id) {
-            router.push(`/pop/defective-non-operational/edit/${row.id}`);
+            router.push(`/pop/abnormal-occurrence/edit/${row.id}`);
         }
     };
 
