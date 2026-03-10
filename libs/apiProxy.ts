@@ -6,6 +6,7 @@ interface ProxyOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: any;
   endpoint: string;
+  isFormData?: boolean; // 추가
 }
 
 export async function proxy(
@@ -25,10 +26,12 @@ export async function proxy(
     const fetchOptions: RequestInit = {
       method: options.method || "GET",
       headers: {
-        ...(options.body && { "Content-Type": "application/json" }),
+        ...(options.body && !options.isFormData && { "Content-Type": "application/json" }),
         Authorization: `Bearer ${token}`,
       },
-      ...(options.body && { body: JSON.stringify(options.body) }),
+      ...(options.body && {
+        body: options.isFormData ? options.body : JSON.stringify(options.body),
+      }),
     };
 
     const url = `${BACKEND_URL}${options.endpoint}`;
