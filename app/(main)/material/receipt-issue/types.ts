@@ -13,6 +13,7 @@ export const inoutSchema = z.object({
     unitAmount: z.coerce.number().optional(),
     unit: z.string().optional(),
     note: z.string().optional(),
+    stockItemId: z.number().optional(),
 });
 
 export type InOutType = z.infer<typeof inoutSchema>;

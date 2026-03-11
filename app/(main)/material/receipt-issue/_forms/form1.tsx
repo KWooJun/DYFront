@@ -31,20 +31,23 @@ function DateTimePicker({ name, control }: { name: string; control: Control<any>
     const { field } = useController({ name, control });
 
     return (
-        <DatePicker
-            selected={field.value ? new Date(field.value) : null}
-            onChange={(date) => {
-                field.onChange(date ? date.toISOString() : "");
-            }}
-            showTimeSelect
-            timeFormat="HH:mm"
-            timeIntervals={10}
-            dateFormat="yyyy-MM-dd HH:mm"
-            locale={ko}
-            placeholderText="날짜 선택"
-            popperPlacement="bottom-start"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+        <div className="w-full">
+            <DatePicker
+                selected={field.value ? new Date(field.value) : null}
+                onChange={(date) => {
+                    field.onChange(date ? date.toISOString() : "");
+                }}
+                showTimeSelect
+                timeFormat="HH:mm"
+                timeIntervals={10}
+                dateFormat="yyyy-MM-dd HH:mm"
+                locale={ko}
+                placeholderText="날짜 선택"
+                popperPlacement="bottom-start"
+                wrapperClassName="w-full"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+        </div>
     );
 }
 
@@ -165,47 +168,27 @@ export default function Form1({ control, setValue }: FormProps) {
 
             <FormRowController
                 control={control}
-                fields={[{ name: "stockInOut", label: "입고/출고", children: <StockInOutSelect control={control} /> }]}
+                fields={[
+                    { name: "stockInOut", label: "입고/출고", children: <StockInOutSelect control={control} /> },
+                    { name: "inoutDate", label: "입출고일자", children: <DateTimePicker name="inoutDate" control={control} /> },
+                    { name: "lotNumber", label: "LOT NO", children: <FormInput /> }
+                    ]}
             />
             <FormRowController
                 control={control}
-                fields={[{ name: "inoutDate", label: "입출고일자", children: <DateTimePicker name="inoutDate" control={control} /> }]}
+                fields={[
+                    { name: "itemName", label: "품명", children: <ItemNameSelect control={control} setValue={setValue} /> },
+                    { name: "spec", label: "규격", children: <SpecSelect control={control} setValue={setValue} /> },
+                    { name: "stockUnit", label: "단위", children: <FormInput disabled /> }
+                ]}
             />
             <FormRowController
                 control={control}
-                fields={[{ name: "stockCategory", label: "자재구분", children: <StockCategorySelect control={control} /> }]}
-            />
-            {isRawMaterial && (
-                <FormRowController
-                    control={control}
-                    fields={[{ name: "lotNumber", label: "LOT NO", children: <FormInput /> }]}
-                />
-            )}
-            <FormRowController
-                control={control}
-                fields={[{ name: "itemName", label: "품명", children: <ItemNameSelect control={control} setValue={setValue} /> }]}
-            />
-            <FormRowController
-                control={control}
-                fields={[{ name: "spec", label: "규격", children: <SpecSelect control={control} setValue={setValue} /> }]}
-            />
-            {isRawMaterial && (
-                <FormRowController
-                    control={control}
-                    fields={[{ name: "stockUnit", label: "단위", children: <FormInput disabled /> }]}
-                />
-            )}
-            <FormRowController
-                control={control}
-                fields={[{ name: "quantity", label: "수량", children: <FormInput /> }]}
-            />
-            <FormRowController
-                control={control}
-                fields={[{ name: "unitAmount", label: "단가", children: <FormInput /> }]}
-            />
-            <FormRowController
-                control={control}
-                fields={[{ name: "note", label: "비고", children: <FormInput /> }]}
+                fields={[
+                    { name: "quantity", label: "수량", children: <FormInput /> },
+                    { name: "unitAmount", label: "단가", children: <FormInput /> },
+                    { name: "note", label: "비고", children: <FormInput /> }
+                ]}
             />
         </FormTable>
     );

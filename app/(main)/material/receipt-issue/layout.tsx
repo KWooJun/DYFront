@@ -17,7 +17,7 @@ export default function Layout({
     return (
         <PageProvider>
             <Template
-                title="POP"
+                title="재고관리"
                 subTitle="입고/출고 등록"
                 filter={<Filter />}
                 actionButtons={<ActionButtons />}

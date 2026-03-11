@@ -31,20 +31,23 @@ function DateTimePicker({ name, control }: { name: string; control: Control<any>
     const { field } = useController({ name, control });
 
     return (
-        <DatePicker
-            selected={field.value ? new Date(field.value) : null}
-            onChange={(date) => {
-                field.onChange(date ? date.toISOString() : "");
-            }}
-            showTimeSelect
-            timeFormat="HH:mm"
-            timeIntervals={10}
-            dateFormat="yyyy-MM-dd HH:mm"
-            locale={ko}
-            placeholderText="날짜 선택"
-            popperPlacement="bottom-start"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+        <div className="w-full">
+            <DatePicker
+                selected={field.value ? new Date(field.value) : null}
+                onChange={(date) => {
+                    field.onChange(date ? date.toISOString() : "");
+                }}
+                showTimeSelect
+                timeFormat="HH:mm"
+                timeIntervals={10}
+                dateFormat="yyyy-MM-dd HH:mm"
+                locale={ko}
+                placeholderText="날짜 선택"
+                popperPlacement="bottom-start"
+                wrapperClassName="w-full"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+        </div>
     );
 }
 
@@ -63,12 +66,18 @@ function StockInOutSelect({ control }: { control: Control<any> }) {
     );
 }
 
-function StockCategorySelect({ control }: { control: Control<any> }) {
+function StockCategorySelect({ control, setValue }: { control: Control<any>; setValue: UseFormSetValue<any> }) {
     const { field } = useController({ name: "stockCategory", control });
     return (
         <select
             {...field}
             value={field.value ?? ""}
+            onChange={(e) => {
+                field.onChange(e.target.value);
+                setValue("itemName", "");
+                setValue("spec", "");
+                setValue("stockUnit", "");
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
             <option value="">선택</option>
@@ -82,7 +91,14 @@ function StockCategorySelect({ control }: { control: Control<any> }) {
 
 function ItemNameSelect({ control, setValue }: { control: Control<any>; setValue: UseFormSetValue<any> }) {
     const { field } = useController({ name: "itemName", control });
-    const { data: items } = useSWR<ItemInfoType[]>("/api/pop/receiving-shipment/info", fetcher.get);
+    const stockCategory = useWatch({ control, name: "stockCategory" });
+
+    const { data: items } = useSWR<ItemInfoType[]>(
+        stockCategory
+            ? `/api/material/stock-management/stockCategory/${encodeURIComponent(stockCategory)}`
+            : null,
+        fetcher.get
+    );
 
     const uniqueNames = Array.from(new Set(items?.map((i) => i.itemName) ?? []));
 
@@ -96,6 +112,7 @@ function ItemNameSelect({ control, setValue }: { control: Control<any>; setValue
                 setValue("stockUnit", "");
             }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            disabled={!stockCategory}
         >
             <option value="">선택</option>
             {uniqueNames.map((name) => (
@@ -173,7 +190,7 @@ export default function Form1({ control, setValue }: FormProps) {
             />
             <FormRowController
                 control={control}
-                fields={[{ name: "stockCategory", label: "자재구분", children: <StockCategorySelect control={control} /> }]}
+                fields={[{ name: "stockCategory", label: "자재구분", children: <StockCategorySelect control={control} setValue={setValue} /> }]}
             />
             {isRawMaterial && (
                 <FormRowController
