@@ -1,60 +1,49 @@
-import { FormInput, FormRowController, FormTable } from "@/components/ui/form";
-import { formatPhoneNumber } from "@/libs/formatter";
-import { Control } from "react-hook-form";
+"use client";
 
-interface Form2Props {
-  control: Control<any>;
-  index?: number;
+import { Control, UseFormSetValue, useController } from "react-hook-form";
+import { FormTable, FormRowController, FormInput } from "@/components/ui/form";
+import useSWR from "swr";
+
+interface FormProps {
+    control: Control<any>;
+    setValue: UseFormSetValue<any>;
 }
 
-export default function Form2({ control, index }: Form2Props) {
-  const getFieldName = (fieldName: string) => {
-    return index !== undefined ? `managers.${index}.${fieldName}` : fieldName;
-  };
+export default function Form1({ control }: FormProps) {
 
-  return (
-    <FormTable noForm>
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: getFieldName("name"),
-            label: "이름",
-            children: <FormInput />,
-          },
-          {
-            name: getFieldName("position"),
-            label: "직급",
-            children: <FormInput />,
-          },
-          {
-            name: getFieldName("department_name"),
-            label: "부서명",
-            children: <FormInput />,
-          },
-          {
-            name: getFieldName("role"),
-            label: "직무",
-            children: <FormInput />,
-          },
-        ]}
-      />
-      <FormRowController
-        control={control}
-        fields={[
-          {
-            name: getFieldName("phone_number"),
-            label: "연락처",
-            children: <FormInput />,
-            format: formatPhoneNumber,
-          },
-          {
-            name: getFieldName("email"),
-            label: "이메일",
-            children: <FormInput />,
-          },
-        ]}
-      />
-    </FormTable>
-  );
+    return (
+        <FormTable noForm>
+            <FormRowController
+                control={control}
+                fields={[
+                    {
+                        name: "itemName",
+                        label: "품명",
+                        children: <FormInput />,
+                        disabled: true
+                    },
+                    {
+                        name: "changeAmount",
+                        label: "실재고",
+                        children: <FormInput />,
+                    },
+                ]}
+            />
+            <FormRowController
+                control={control}
+                fields={[
+                    {
+                        name: "changeReason",
+                        label: "조정사유",
+                        children: <FormInput />,
+                    },
+                    {
+                        name: "note",
+                        label: "비고",
+                        children: <FormInput />,
+                    },
+                ]}
+            />
+        </FormTable>
+    );
 }

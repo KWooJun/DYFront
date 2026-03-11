@@ -1,46 +1,94 @@
 "use client";
 
-import useSWR from "swr";
-import { ManagerType } from "../types";
-import { fetcher } from "@/libs/fetcher";
 import MainTable from "@/components/ui/mainTable";
-import { useCustomerPage } from "../customerPageContext";
-import { useHeight } from "@/hooks/useHeight";
+import useSWR from "swr";
+import { fetcher } from "@/libs/fetcher";
 import Spinner from "@/components/ui/spinners";
+import { usePage } from "../context";
+import { AdjustmentType } from "../types";
+import { useRouter } from "next/navigation";
 
 export default function Table2() {
-  const { floor } = useHeight(210);
-  const { selectedRow } = useCustomerPage();
-  const { data, isLoading } = useSWR<ManagerType[]>(
-    selectedRow?.id
-      ? `/api/master-data/customer/manager?customer_id=${selectedRow?.id}`
-      : null,
-    fetcher.get
-  );
+    const router = useRouter();
 
-  const columns = [
-    // { accessorKey: "id" },
-    { accessorKey: "name", header: "성명", meta: { width: "80px" } },
-    {
-      accessorKey: "department_name",
-      header: "부서",
-      meta: { width: "110px" },
-    },
-    { accessorKey: "position", header: "직급", meta: { width: "110px" } },
-    { accessorKey: "phone_number", header: "연락처", meta: { width: "120px" } },
-    { accessorKey: "email", header: "이메일", meta: { width: "120px" } },
-    { accessorKey: "role", header: "직무", meta: { width: "60px" } },
-  ];
+    const { selectedRow, setSelectedRow, clientFilters, setFacetedValues, selectedMaterial } = usePage();
 
-  return (
-    <div className="relative flex-1">
-      {isLoading && <Spinner />}
-      <MainTable
-        data={data || []}
-        columns={columns}
-        className="flex-1"
-        pageSize={floor}
-      />
-    </div>
-  );
+    const { data, error, isLoading } = useSWR<AdjustmentType[]>(
+        selectedMaterial?.stockItemId
+            ? `/api/material/adjustment/${selectedMaterial.stockItemId}`
+            : null,
+        fetcher.get,
+    );
+
+    const columns = [
+        {
+            accessorKey: "createdAt",
+            header: "조정일자",
+            cell: ({ row }: any) => (
+                <span className="flex justify-center">{row.original.createdAt || "-"}</span>
+            ),
+        },
+        {
+            accessorKey: "beforeAmount",
+            header: "현재수량",
+            cell: ({ row }: any) => (
+                <span className="flex justify-center">{row.original.beforeAmount || "-"}</span>
+            ),
+        },
+        {
+            accessorKey: "changeAmount",
+            header: "실재고",
+            cell: ({ row }: any) => (
+                <span className="flex justify-center">{row.original.changeAmount || "-"}</span>
+            ),
+        },
+        {
+            accessorKey: "changeReason",
+            header: "조정사유",
+            cell: ({ row }: any) => (
+                <span className="flex justify-center">{row.original.changeReason || "-"}</span>
+            ),
+        },
+        {
+            accessorKey: "userName",
+            header: "작성자",
+            cell: ({ row }: any) => (
+                <span className="flex justify-center">{row.original.userName || "-"}</span>
+            ),
+        },
+        {
+            accessorKey: "note",
+            header: "비고",
+            cell: ({ row }: any) => (
+                <span className="flex justify-center">{row.original.note || "-"}</span>
+            ),
+        },
+    ];
+
+    const handleRowClick = (row: AdjustmentType) => {
+        setSelectedRow(row);
+    };
+
+    const handleRowDoubleClick = (row: AdjustmentType) => {
+        if (row.id) {
+            router.push(`/material/adjustment/edit/${row.id}`);
+        }
+    };
+
+    return (
+        <div className="relative flex-1">
+            {isLoading && <Spinner />}
+            <MainTable
+                columns={columns}
+                data={data || []}
+                onRowClick={handleRowClick}
+                onRowDoubleClick={handleRowDoubleClick}
+                selectedRowId={selectedRow?.id}
+                filters={clientFilters}
+                onFacetedValues={setFacetedValues}
+                pageSize={25}
+                fitDataRows
+            />
+        </div>
+    );
 }
