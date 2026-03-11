@@ -1,153 +1,74 @@
 "use client";
 
-import { useRouter, useParams } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
-import { useEffect, useState } from "react";
-import { mutate } from "swr";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import MyModal from "@/components/ui/myModal";
-import Form from "../../../_forms/form1";
 import Form2 from "../../../_forms/form2";
 import MyButton from "@/components/ui/myButton";
 import { fetcher } from "@/libs/fetcher";
+import { mutate } from "swr";
+import { usePage } from "../../../context";
 import { useAlert } from "@/hooks/useAlert";
-import { useValidation } from "@/hooks/useValidation";
-import { customerSchema, CustomerType } from "../../../types";
+import { adjustmentSchema, AdjustmentType } from "../../../types";
 
-export default function EditCustomerModal() {
-  const router = useRouter();
-  const params = useParams();
-  const id = params.id as string;
-  const [isLoading, setIsLoading] = useState(true);
-  const { showSuccess, showError } = useAlert();
-  const { validate } = useValidation();
+export default function EditModal() {
+    const router = useRouter();
+    const { selectedRow, setSelectedRow } = usePage();
+    const { showSuccess, showError, showWarning } = useAlert();
 
-  const { control, handleSubmit, reset } = useForm<CustomerType>({
-    defaultValues: {
-      customer_name: "",
-      business_number: "",
-      representative_name: "",
-      account_number: "",
-      contact: "",
-      fax: "",
-      address: "",
-      is_active: 1,
-      managers: [],
-    },
-  });
+    const { control, handleSubmit, setValue } = useForm<AdjustmentType>({
+        resolver: zodResolver(adjustmentSchema),
+        defaultValues: {
+            id: selectedRow.id || 0,
+            stockItemId: selectedRow.stockItemId || undefined,
+            itemName: selectedRow.itemName || "",
+            changeAmount: selectedRow.changeAmount || undefined,
+            changeReason: selectedRow.changeReason || "",
+            note: selectedRow.note || "",
+        },
+    });
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "managers",
-  });
-
-  useEffect(() => {
-    const loadCustomerData = async () => {
-      try {
-        setIsLoading(true);
-        const data = (await fetcher.get(
-          `/api/master-data/customer?id=${id}`
-        )) as CustomerType;
-
-        reset({
-          customer_name: data.customer_name || "",
-          business_number: data.business_number || "",
-          representative_name: data.representative_name || "",
-          account_number: data.account_number || "",
-          contact: data.contact || "",
-          fax: data.fax || "",
-          address: data.address || "",
-          is_active: data.is_active,
-          managers: data.managers?.map((manager) => ({
-            name: manager.name || "",
-            position: manager.position || "",
-            department_name: manager.department_name || "",
-            phone_number: manager.phone_number || "",
-            email: manager.email || "",
-            role: manager.role || "",
-          })) || [],
-        });
-      } catch (error) {
-        console.error("고객사 정보 조회 오류:", error);
-        showError("고객사 정보를 불러오는데 실패했습니다.");
-      } finally {
-        setIsLoading(false);
-      }
+    const handleClose = () => {
+        router.back();
     };
 
-    if (id) {
-      loadCustomerData();
-    }
-  }, [id, reset]);
+    const onSubmit = async (data: AdjustmentType) => {
+        try {
+            const result = await fetcher.post("/api/material/adjustment", data);
+            console.log("재고조정 수정 성공:", result);
+            setSelectedRow(result);
 
-  const handleClose = () => {
-    router.back();
-  };
+            await mutate(`/api/material/adjustment/${selectedRow.stockItemId}`, undefined, { revalidate: true });
+            await mutate("/api/material/adjustment", undefined, { revalidate: true });
+            showSuccess("재고조정이 성공적으로 등록되었습니다");
+            router.back();
+        } catch (error) {
+            console.error("재고조정 수정 오류:", error);
+            showError(
+                error instanceof Error ? error.message : "재고조정 수정에 실패했습니다."
+            );
+        }
+    };
 
-  const handleAddRow = () => {
-    append({
-      name: "",
-      position: "",
-      department_name: "",
-      phone_number: "",
-      email: "",
-      role: "",
-    });
-  };
+    const onError = (formErrors: any) => {
+        const messages = Object.values(formErrors)
+            .map((err: any) => err.message)
+            .filter(Boolean)
+            .join(", ");
+        if (messages) {
+            showWarning(`${messages}(을)를 확인해주세요`);
+        }
+    };
 
-  const onSubmit = async (data: CustomerType) => {
-    try {
-      // 스키마 검증
-      if (!validate(customerSchema, data)) {
-        return;
-      }
-
-      const result = await fetcher.put("/api/master-data/customer", {
-        id,
-        ...data,
-      });
-      console.log("고객사 수정 성공:", result);
-
-      await mutate("/api/master-data/customer");
-      mutate(`/api/master-data/customer/manager?customer_id=${id}`);
-
-      showSuccess("고객사가 성공적으로 수정되었습니다");
-      router.back();
-    } catch (error) {
-      console.error("고객사 수정 오류:", error);
-      showError(
-        error instanceof Error ? error.message : "고객사 수정에 실패했습니다."
-      );
-    }
-  };
-
-  return (
-    <MyModal isOpen={true} onClose={handleClose} title="고객사 수정">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Form control={control} />
-        <div className="flex justify-between mt-4 border-t border-gray-300 pt-2">
-          <span className="text-sm font-semibold">담당자 정보</span>
-          <MyButton type="button" variant="success" onClick={handleAddRow}>
-            추가
-          </MyButton>
-        </div>
-        {fields.map((field, index) => (
-          <div key={field.id} className="relative mt-4">
-            <div className="flex justify-end items-center mb-2">
-              <MyButton
-                type="button"
-                variant="danger"
-                onClick={() => remove(index)}
-              >
-                삭제
-              </MyButton>
-            </div>
-            <Form2 control={control} index={index} />
-          </div>
-        ))}
-        <span className="flex justify-end mt-4">
-          <MyButton type="submit">저장</MyButton>
-        </span>
-      </form>
-    </MyModal>
-  );
+    return (
+        <MyModal isOpen={true} onClose={handleClose} title="재고조정 수정">
+            <form onSubmit={handleSubmit(onSubmit, onError)}>
+                <Form2 control={control} setValue={setValue} />
+                <span className="flex justify-end mt-4">
+                    <MyButton type="submit">저장</MyButton>
+                </span>
+            </form>
+        </MyModal>
+    );
 }

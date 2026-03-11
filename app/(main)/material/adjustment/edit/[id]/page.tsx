@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function EditCustomerPage() {
-  redirect("/master-data/customer");
+export default function EditPage() {
+  redirect("/material/adjustment");
 }
