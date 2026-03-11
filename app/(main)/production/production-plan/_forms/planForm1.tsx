@@ -23,6 +23,7 @@ interface ProductOption {
     depth: number;
     height: number;
     contractorId: number | null;
+    unit: string;
 }
 
 interface DetailRow {
@@ -33,8 +34,8 @@ interface DetailRow {
     width: number;
     depth: number;
     height: number;
+    unit: string;
     planAmount: string;
-    productionUnit: string;
     note: string;
 }
 
@@ -92,20 +93,23 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
 
     useEffect(() => {
         if (isEdit && existingDetails) {
-            setDetailRows(existingDetails.map((d) => ({
-                id: d.id,
-                productsId: d.productsId ?? 0,
-                contractorId: d.contractorId ?? null,
-                productName: d.productName ?? "",
-                width: d.width ?? 0,
-                depth: d.depth ?? 0,
-                height: d.height ?? 0,
-                planAmount: String(d.planAmount ?? ""),
-                productionUnit: d.productionUnit ?? "",
-                note: d.note ?? "",
-            })));
+            setDetailRows(existingDetails.map((d) => {
+                const product = productOptions?.find((p) => p.productsId === d.productsId);
+                return {
+                    id: d.id,
+                    productsId: d.productsId ?? 0,
+                    contractorId: d.contractorId ?? null,
+                    productName: d.productName ?? "",
+                    width: d.width ?? 0,
+                    depth: d.depth ?? 0,
+                    height: d.height ?? 0,
+                    unit: product?.unit ?? "",
+                    planAmount: String(d.planAmount ?? ""),
+                    note: d.note ?? "",
+                };
+            }));
         }
-    }, [isEdit, existingDetails]);
+    }, [isEdit, existingDetails, productOptions]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
@@ -130,8 +134,8 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
             width: selected.width,
             depth: selected.depth,
             height: selected.height,
+            unit: selected.unit,
             planAmount: "",
-            productionUnit: "",
             note: "",
         }]);
         setShowProductSelect(false);
@@ -194,7 +198,6 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
                     depth: row.depth,
                     height: row.height,
                     planAmount: Number(row.planAmount),
-                    productionUnit: row.productionUnit,
                     note: row.note,
                 });
             }
@@ -274,8 +277,8 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
                     <tr className="bg-blue-100 text-gray-600">
                         <th className="px-3 py-2 text-left font-semibold border-b border-gray-300">제품명</th>
                         <th className="px-3 py-2 text-left font-semibold border-b border-gray-300">규격</th>
-                        <th className="px-3 py-2 text-left font-semibold border-b border-gray-300">생산량</th>
                         <th className="px-3 py-2 text-left font-semibold border-b border-gray-300">단위</th>
+                        <th className="px-3 py-2 text-left font-semibold border-b border-gray-300">생산량</th>
                         <th className="px-3 py-2 text-left font-semibold border-b border-gray-300">비고</th>
                         <th className="px-3 py-2 border-b border-gray-300 w-8"></th>
                     </tr>
@@ -285,6 +288,7 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
                         <tr key={idx} className="border-b border-gray-200 hover:bg-gray-50">
                             <td className="px-3 py-1.5 text-gray-700">{row.productName}</td>
                             <td className="px-3 py-1.5 text-gray-500 text-xs">{row.width}*{row.depth}*{row.height}</td>
+                            <td className="px-3 py-1.5 text-gray-600 text-xs">{row.unit}</td>
                             <td className="px-3 py-1.5">
                                 <input
                                     type="number"
@@ -292,15 +296,6 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
                                     value={row.planAmount}
                                     onChange={(e) => handleDetailRowChange(idx, "planAmount", e.target.value)}
                                     className="border border-gray-300 rounded px-2 py-0.5 w-24 text-xs"
-                                />
-                            </td>
-                            <td className="px-3 py-1.5">
-                                <input
-                                    type="text"
-                                    placeholder="단위"
-                                    value={row.productionUnit}
-                                    onChange={(e) => handleDetailRowChange(idx, "productionUnit", e.target.value)}
-                                    className="border border-gray-300 rounded px-2 py-0.5 w-16 text-xs"
                                 />
                             </td>
                             <td className="px-3 py-1.5">
