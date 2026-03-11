@@ -17,16 +17,18 @@ interface PlanForm1Props {
 }
 
 interface ProductOption {
-    id: number;
+    productsId: number;
     productName: string;
     width: number;
     depth: number;
     height: number;
+    contractorId: number | null;
 }
 
 interface DetailRow {
     id?: number;
     productsId: number;
+    contractorId: number | null;
     productName: string;
     width: number;
     depth: number;
@@ -93,6 +95,7 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
             setDetailRows(existingDetails.map((d) => ({
                 id: d.id,
                 productsId: d.productsId ?? 0,
+                contractorId: d.contractorId ?? null,
                 productName: d.productName ?? "",
                 width: d.width ?? 0,
                 depth: d.depth ?? 0,
@@ -118,10 +121,11 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
     };
 
     const handleProductSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const selected = productOptions?.find((p) => p.id === Number(e.target.value));
+        const selected = productOptions?.find((p) => p.productsId === Number(e.target.value));
         if (!selected) return;
         setDetailRows((prev) => [...prev, {
-            productsId: selected.id,
+            productsId: selected.productsId,
+            contractorId: selected.contractorId,
             productName: selected.productName,
             width: selected.width,
             depth: selected.depth,
@@ -171,7 +175,6 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
 
             const planId = isEdit ? selectedPlan?.id : planRes?.id;
 
-            // 등록 시 새로 등록된 행 자동 선택
             if (!isEdit && planRes?.id) {
                 setSelectedPlan({
                     id: planRes.id,
@@ -182,19 +185,18 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
             }
 
             for (const row of detailRows) {
-                const body = {
+                await fetcher.post("/api/production/production-plan/detail", {
                     id: row.id,
                     productionPlanId: planId,
                     productsId: row.productsId,
+                    contractorId: row.contractorId,
                     width: row.width,
                     depth: row.depth,
                     height: row.height,
                     planAmount: Number(row.planAmount),
                     productionUnit: row.productionUnit,
                     note: row.note,
-                };
-                console.log("detail body:", body);
-                await fetcher.post("/api/production/production-plan/detail", body);
+                });
             }
 
             if (isEdit && selectedPlan) {
@@ -332,7 +334,7 @@ export default function PlanForm1({ isEdit = false }: PlanForm1Props) {
                                     >
                                         <option value="" disabled>제품 선택</option>
                                         {(productOptions || []).map((p) => (
-                                            <option key={p.id} value={p.id}>
+                                            <option key={p.productsId} value={p.productsId}>
                                                 {p.productName} ({p.width}*{p.depth}*{p.height})
                                             </option>
                                         ))}
