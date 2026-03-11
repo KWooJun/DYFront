@@ -25,7 +25,6 @@ export default function EditModal() {
             inoutDate: selectedRow.inoutDate
                 ? new Date(selectedRow.inoutDate.replace(" ", "T")).toISOString()
                 : "",
-            stockCategory: selectedRow.stockCategory || "",
             lotNumber: selectedRow.lotNumber || "",
             itemName: selectedRow.itemName || "",
             spec: selectedRow.spec || "",

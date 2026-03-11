@@ -13,7 +13,16 @@ export default function ActionButtons() {
     const { selectedRow, setSelectedRow } = usePage();
     const { data } = useSWR<InOutType[]>("/api/pop/receiving-shipment", fetcher.get);
 
-    const latestId = data?.[0]?.id ?? null;
+    const latestId = (() => {
+        if (!data || !selectedRow?.itemName || !selectedRow?.spec) return null;
+        const sameItem = data.filter(
+            (d) => d.itemName === selectedRow.itemName && d.spec === selectedRow.spec
+        );
+        if (sameItem.length === 0) return null;
+        return sameItem.reduce((latest, cur) => {
+            return new Date(cur.inoutDate ?? "") > new Date(latest.inoutDate ?? "") ? cur : latest;
+        }).id ?? null;
+    })();
     const isLatest = selectedRow?.id === latestId;
 
     const handleDelete = async () => {

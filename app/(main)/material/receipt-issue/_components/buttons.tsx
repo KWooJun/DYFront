@@ -13,7 +13,17 @@ export default function ActionButtons() {
     const { selectedRow, setSelectedRow } = usePage();
     const { data } = useSWR<InOutType[]>("/api/material/receipt-issue", fetcher.get);
 
-    const latestId = data?.[0]?.id ?? null;
+    const latestId = (() => {
+        if (!data || !selectedRow?.stockItemId) return null;
+        const sameItem = data.filter(
+            (d: any) => d.stockItemId === selectedRow.stockItemId
+        );
+        if (sameItem.length === 0) return null;
+        const latest = sameItem.reduce((a: any, b: any) => {
+            return new Date(String(a.inoutDate ?? "")) > new Date(String(b.inoutDate ?? "")) ? a : b;
+        });
+        return latest.id ?? null;
+    })();
     const isLatest = selectedRow?.id === latestId;
 
     const handleDelete = async () => {

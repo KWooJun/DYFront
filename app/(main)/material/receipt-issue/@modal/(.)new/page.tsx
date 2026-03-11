@@ -22,7 +22,6 @@ export default function NewModal() {
     defaultValues: {
       stockInOut: "",
       inoutDate: "",
-      stockCategory: "",
       lotNumber: "",
       itemName: "",
       spec: "",
