@@ -9,12 +9,18 @@ import { ProductType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
 
 export default function Table() {
-  const { selectedRow, setSelectedRow } = useProductPage();
+  const { selectedRow, setSelectedRow, clientFilters } = useProductPage();
   const { data, isLoading } = useSWR<ProductType[]>(
       "/api/master-data/product",
       fetcher.get,
   );
   const { floor } = useHeight(110);
+
+  const filteredData = (data || []).filter((item) => {
+    const matchCategory = !clientFilters.categoryName || item.categoryName === clientFilters.categoryName;
+    const matchProduct = !clientFilters.productName || item.productName.includes(clientFilters.productName);
+    return matchCategory && matchProduct;
+  });
 
   const columns = [
     {
@@ -41,7 +47,7 @@ export default function Table() {
       <div className="relative flex-1">
         {isLoading && <Spinner />}
         <MainTable
-            data={data || []}
+            data={filteredData}
             onRowClick={(row: ProductType) => setSelectedRow(row)}
             selectedRowId={selectedRow?.id}
             columns={columns}

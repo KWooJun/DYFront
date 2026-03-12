@@ -9,16 +9,19 @@ import { CustomerType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
 
 export default function Table() {
-  const { selectedRow, setSelectedRow, searchKeyword } = useCustomerPage();
+  const { selectedRow, setSelectedRow, clientFilters } = useCustomerPage();
   const { data, isLoading } = useSWR<CustomerType[]>(
       "/api/master-data/customer",
       fetcher.get,
   );
   const { floor } = useHeight(110);
 
-  const filteredData = (data || []).filter((item) =>
-      item.contractorName?.includes(searchKeyword),
-  );
+  const filteredData = (data || []).filter((item) => {
+    const matchCategory = !clientFilters.category || item.category === clientFilters.category;
+    const matchName = !clientFilters.contractorName || item.contractorName?.includes(clientFilters.contractorName);
+    const matchBusiness = !clientFilters.categoryBusiness || item.categoryBusiness?.includes(clientFilters.categoryBusiness);
+    return matchCategory && matchName && matchBusiness;
+  });
 
   const columns = [
     { accessorKey: "category", header: "구분" },

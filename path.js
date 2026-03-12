@@ -24,7 +24,7 @@ export const PATH = [
     path: MAIN["master-data"],
     children: [
       { no: 1, text: "공통코드", path: `${MAIN["master-data"]}/common-category` },
-      { no: 2, text: "제품 등록", path: `${MAIN["master-data"]}/product` },
+      { no: 2, text: "제품 마스터", path: `${MAIN["master-data"]}/product` },
       { no: 3, text: "거래처 관리", path: `${MAIN["master-data"]}/customer` },
       { no: 4, text: "원자재 등록", path: `${MAIN["master-data"]}/material` },
     ],

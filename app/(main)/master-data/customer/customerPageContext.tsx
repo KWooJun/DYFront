@@ -1,33 +1,51 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  Dispatch,
+  SetStateAction,
+} from "react";
 import { CustomerType } from "./types";
 
-type CustomerPageContextType = {
+interface ContextType {
+  clientFilters: any;
+  facetedValues: any;
+  setFacetedValues: Dispatch<SetStateAction<any>>;
+  onSearch: (filterData: any) => void;
   selectedRow: CustomerType | null;
-  setSelectedRow: (row: CustomerType | null) => void;
-  searchKeyword: string;
-  setSearchKeyword: (keyword: string) => void;
-};
+  setSelectedRow: Dispatch<SetStateAction<CustomerType | null>>;
+}
 
-const CustomerPageContext = createContext<CustomerPageContextType>({
-  selectedRow: null,
-  setSelectedRow: () => {},
-  searchKeyword: "",
-  setSearchKeyword: () => {},
-});
+const Context = createContext<ContextType | null>(null);
 
 export function CustomerPageProvider({ children }: { children: React.ReactNode }) {
   const [selectedRow, setSelectedRow] = useState<CustomerType | null>(null);
-  const [searchKeyword, setSearchKeyword] = useState("");
+  const [clientFilters, setClientFilters] = useState({});
+  const [facetedValues, setFacetedValues] = useState({});
+
+  const onSearch = (filterData: any) => {
+    setClientFilters({ ...filterData.client });
+    setSelectedRow(null);
+  };
 
   return (
-      <CustomerPageContext.Provider value={{ selectedRow, setSelectedRow, searchKeyword, setSearchKeyword }}>
+      <Context.Provider value={{
+        clientFilters,
+        facetedValues,
+        setFacetedValues,
+        onSearch,
+        selectedRow,
+        setSelectedRow,
+      }}>
         {children}
-      </CustomerPageContext.Provider>
+      </Context.Provider>
   );
 }
 
 export function useCustomerPage() {
-  return useContext(CustomerPageContext);
+  const context = useContext(Context);
+  if (!context) throw new Error("useCustomerPage must be used within a CustomerPageProvider");
+  return context;
 }
