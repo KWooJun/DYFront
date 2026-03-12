@@ -17,7 +17,7 @@ export default function Table() {
     const columns = [
         {
             accessorKey: "stockCategory",
-            header: "구분",
+            header: "자재구분",
             cell: ({ row }: any) => (
                 <span className="flex justify-center">{row.original.stockCategory || "-"}</span>
             ),

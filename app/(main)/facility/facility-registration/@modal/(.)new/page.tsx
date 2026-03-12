@@ -27,7 +27,7 @@ export default function NewModal() {
       spec: "",
       processName: "",
       purchaseYear: "",
-      amount: 0,
+      amount: undefined,
       unit: "",
       installLocation: "",
       asCompany: "",

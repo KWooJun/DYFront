@@ -3,6 +3,9 @@
 import { Control, UseFormSetValue, useController } from "react-hook-form";
 import { FormTable, FormRowController, FormInput } from "@/components/ui/form";
 import useSWR from "swr";
+import DatePicker from "react-datepicker";
+import { ko } from "date-fns/locale";
+import "react-datepicker/dist/react-datepicker.css";
 
 interface FormProps {
     control: Control<any>;
@@ -23,12 +26,23 @@ function DateTimeInput({ name, control }: { name: string; control: Control<any> 
     const { field } = useController({ control, name });
 
     return (
-        <input
-            type="datetime-local"
-            value={toDateTimeLocal(field.value)}
-            onChange={(e) => field.onChange(fromDateTimeLocal(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+        <div className="w-full">
+            <DatePicker
+                selected={field.value ? new Date(field.value) : null}
+                onChange={(date) => {
+                    field.onChange(date ? date.toISOString() : "");
+                }}
+                showTimeSelect
+                timeFormat="HH:mm"
+                timeIntervals={10}
+                dateFormat="yyyy-MM-dd HH:mm"
+                locale={ko}
+                placeholderText="날짜 선택"
+                popperPlacement="bottom-start"
+                wrapperClassName="w-full"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+        </div>
     );
 }
 

@@ -9,10 +9,10 @@ export default function Filter() {
     const filterOptions = useMemo(() => {
         return [
             {
-                id: "analysisDate",
+                id: "period",
                 label: "분석일자",
-                type: "date",
-                filterType: "client",
+                type: "period",
+                filterType: "server",
             },
             {
                 id: "workSerialNumber",

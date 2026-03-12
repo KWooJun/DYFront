@@ -11,8 +11,12 @@ export default function Filter() {
             {
                 id: "failureCategory",
                 label: "구분",
-                type: "input",
+                type: "select",
                 filterType: "client",
+                options: [
+                    { label: "비가동", value: "비가동" },
+                    { label: "이상상태", value: "이상상태" },
+                ],
             },
             {
                 id: "machineName",

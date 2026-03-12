@@ -7,6 +7,7 @@ import Spinner from "@/components/ui/spinners";
 import { usePage } from "../context";
 import { MachineInspectionType } from "../types";
 import { useRouter } from "next/navigation";
+import {useMemo} from "react";
 
 export default function Table() {
     const router = useRouter();
@@ -14,7 +15,20 @@ export default function Table() {
         `/api/quality/quality-inspection`,
         fetcher.get,
     );
-    const { selectedRow, setSelectedRow, clientFilters, setFacetedValues, setSelectedMachine } = usePage();
+
+    const { selectedRow, setSelectedRow, clientFilters, setFacetedValues, setSelectedMachine, startDate, endDate } = usePage();
+
+    const filteredData = useMemo(() => {
+        return (data || []).filter(item => {
+            const { workSerialNumber, productName, analysisResults } = clientFilters as any;
+            if (workSerialNumber && !item.workSerialNumber?.includes(workSerialNumber)) return false;
+            if (productName && !item.productName?.includes(productName)) return false;
+            if (analysisResults && item.analysisResults !== analysisResults) return false;
+            if (startDate && item.analysisDate < startDate) return false;
+            if (endDate && item.analysisDate > endDate) return false;
+            return true;
+        });
+    }, [data, clientFilters, startDate, endDate]);
 
     const columns = [
         {
@@ -130,7 +144,7 @@ export default function Table() {
             {isLoading && <Spinner />}
             <MainTable
                 columns={columns}
-                data={data || []}
+                data={filteredData}
                 onRowClick={handleRowClick}
                 onRowDoubleClick={handleRowDoubleClick}
                 selectedRowId={selectedRow?.id}
