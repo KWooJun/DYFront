@@ -15,6 +15,7 @@ export type ProductionPlanType = z.infer<typeof ProductionPlanSchema> & {
   fileName?: string[];
   fileIds?: string | null;
   fileNames?: string | null;
+  createdAt?: string | null;  // 추가
 };
 
 export const ProductionPlanDetailSchema = z.object({
@@ -35,4 +36,5 @@ export type ProductionPlanDetailType = z.infer<typeof ProductionPlanDetailSchema
   productionAmount?: number;
   productionUnit?: string | null;
   note?: string | null;
+  createdAt?: string | null;  // 추가
 };

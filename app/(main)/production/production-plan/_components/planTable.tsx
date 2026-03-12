@@ -9,18 +9,32 @@ import { ProductionPlanType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
 
 export default function PlanTable() {
-    const { selectedPlan, setSelectedPlan, setSelectedDetail } = useProductionPlanPage();
+    const { selectedPlan, setSelectedPlan, setSelectedDetail, clientFilters } = useProductionPlanPage();
     const { data, isLoading } = useSWR<ProductionPlanType[]>(
         "/api/production/production-plan",
         fetcher.get,
     );
     const { floor } = useHeight(300);
 
+    const filteredData = (data || []).filter((item) => {
+        const matchYear = !clientFilters.defYear || String(item.defYear) === clientFilters.defYear;
+        const matchMonth = !clientFilters.defMonth || String(item.defMonth) === clientFilters.defMonth;
+        const matchTitle = !clientFilters.planTitle || item.planTitle?.includes(clientFilters.planTitle);
+
+        const { startDate, endDate } = clientFilters.period || {};
+        const itemDate = item.createdAt?.split(" ")[0];
+        const matchDate =
+            (!startDate || !itemDate || itemDate >= startDate) &&
+            (!endDate || !itemDate || itemDate <= endDate);
+
+        return matchYear && matchMonth && matchTitle && matchDate;
+    });
+
     const columns = [
         {
             accessorKey: "defYear",
             header: "연월",
-            size: 70,  // 추가
+            size: 70,
             cell: ({ row }: any) =>
                 `${row.original.defYear}-${String(row.original.defMonth).padStart(2, "0")}`,
         },
@@ -46,26 +60,26 @@ export default function PlanTable() {
                             className="text-blue-500 hover:underline text-xs"
                             download
                             >
-                            {name}
+                        {name}
                             </a>
                             ))}
                     </div>
                 );
             },
         },
-        {
-            accessorKey: "createdAt",
-            header: "등록일",
-            size: 80,
-            cell: ({ getValue }: any) => getValue()?.split(" ")[0] ?? "-",
-        },
+    {
+        accessorKey: "createdAt",
+        header: "등록일",
+        size: 80,
+        cell: ({ getValue }: any) => getValue()?.split(" ")[0] ?? "-",
+    },
     ];
 
 return (
     <div className="relative">
         {isLoading && <Spinner />}
         <MainTable
-            data={data || []}
+            data={filteredData}
             onRowClick={(row: ProductionPlanType) => {
                 setSelectedPlan(row);
                 setSelectedDetail(null);

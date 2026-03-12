@@ -16,7 +16,7 @@ interface ReportForm1Props {
     isEdit?: boolean;
 }
 
-const STATUS_OPTIONS = ["진행중", "완료"];
+const STATUS_OPTIONS = ["작업중", "완료"];
 
 export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
     const { validate } = useValidation();
@@ -26,6 +26,9 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
     const [newFiles, setNewFiles] = useState<File[]>([]);
     const [keepFiles, setKeepFiles] = useState<{ id: number; name: string }[]>([]);
     const [selectedStatus, setSelectedStatus] = useState<string>("");
+    const [selectedWorkType, setSelectedWorkType] = useState<string>("");
+    const [selectedStockItemId, setSelectedStockItemId] = useState<string>("");
+    const [selectedLotNumber, setSelectedLotNumber] = useState<string>("");
     const [planId, setPlanId] = useState<number | undefined>(undefined);
 
     const { data: planOptions } = useSWR<PlanOption[]>(
@@ -65,41 +68,47 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
     });
 
     useEffect(() => {
-        if (isEdit && selectedReport) {
-            const fileIdArr = selectedReport.fileIds
-                ? selectedReport.fileIds.toString().split(",").map(Number)
-                : [];
-            const fileNameArr = selectedReport.fileNames
-                ? selectedReport.fileNames.toString().split(",")
-                : [];
-            reset({
-                workType: selectedReport.workType ?? "",
-                productName: selectedReport.productName ?? "",
-                width: selectedReport.width,
-                depth: selectedReport.depth,
-                height: selectedReport.height,
-                lotNumber: selectedReport.lotNumber ?? "",
-                workStartDate: selectedReport.workStartDate
-                    ? selectedReport.workStartDate.replace(" ", "T").slice(0, 16)
-                    : "",
-                workEndDate: selectedReport.workEndDate
-                    ? selectedReport.workEndDate.replace(" ", "T").slice(0, 16)
-                    : "",
-                productionAmount: selectedReport.productionAmount,
-                productionUnit: selectedReport.productionUnit ?? "",
-                useAmount: selectedReport.useAmount,
-                useUnit: selectedReport.useUnit ?? "",
-                note: selectedReport.note ?? "",
-                productionStatus: selectedReport.productionStatus ?? "",
-                keepFileIds: fileIdArr,
-            });
-            setSelectedStatus(selectedReport.productionStatus ?? "");
-            setKeepFiles(fileIdArr.map((id, idx) => ({
-                id,
-                name: fileNameArr[idx] ?? "",
-            })));
-        }
-    }, [selectedReport, isEdit, reset]);
+        if (!isEdit || !selectedReport || !stockOptions || !commonOptions) return;
+
+        const fileIdArr = selectedReport.fileIds
+            ? selectedReport.fileIds.toString().split(",").map(Number)
+            : [];
+        const fileNameArr = selectedReport.fileNames
+            ? selectedReport.fileNames.toString().split(",")
+            : [];
+
+        reset({
+            workType: selectedReport.workType ?? "",
+            productName: selectedReport.productName ?? "",
+            width: selectedReport.width,
+            depth: selectedReport.depth,
+            height: selectedReport.height,
+            lotNumber: selectedReport.lotNumber ?? "",
+            workStartDate: selectedReport.workStartDate
+                ? selectedReport.workStartDate.replace(" ", "T").slice(0, 16)
+                : "",
+            workEndDate: selectedReport.workEndDate
+                ? selectedReport.workEndDate.replace(" ", "T").slice(0, 16)
+                : "",
+            productionAmount: selectedReport.productionAmount,
+            productionUnit: selectedReport.productionUnit ?? "",
+            useAmount: selectedReport.useAmount,
+            useUnit: selectedReport.useUnit ?? "",
+            note: selectedReport.note ?? "",
+            productionStatus: selectedReport.productionStatus ?? "",
+            keepFileIds: fileIdArr,
+        });
+
+        setSelectedStatus(selectedReport.productionStatus ?? "");
+        setSelectedWorkType(selectedReport.workType ?? "");
+        setSelectedStockItemId(String(selectedReport.stockItemId ?? ""));
+        setSelectedLotNumber(selectedReport.lotNumber ?? "");
+        setKeepFiles(fileIdArr.map((id, idx) => ({
+            id,
+            name: fileNameArr[idx] ?? "",
+        })));
+
+    }, [isEdit, selectedReport, stockOptions, commonOptions]);
 
     const handlePlanSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selected = planOptions?.find((p) => p.id === Number(e.target.value));
@@ -148,13 +157,13 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
 
             await fetcher.put("/api/production/production-report", {
                 id: isEdit ? selectedReport?.id : planId,
-                stockItemId: data.stockItemId,
-                workType: data.workType,
+                stockItemId: selectedStockItemId ? Number(selectedStockItemId) : undefined,
+                workType: selectedWorkType,
                 productName: data.productName,
                 width: data.width,
                 depth: data.depth,
                 height: data.height,
-                lotNumber: data.lotNumber,
+                lotNumber: selectedLotNumber,
                 workStartDate: data.workStartDate,
                 workEndDate: data.workEndDate,
                 productionAmount: data.productionAmount,
@@ -188,8 +197,11 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
                     <>
                         <td className={tdLabel}>계획번호</td>
                         <td className={tdValue}>
-                            <select onChange={handlePlanSelect} defaultValue=""
-                                    className="border border-gray-300 rounded px-2 py-1 text-sm w-full">
+                            <select
+                                onChange={handlePlanSelect}
+                                defaultValue=""
+                                className="border border-gray-300 rounded px-2 py-1 text-sm w-full"
+                            >
                                 <option value="" disabled>계획번호 선택</option>
                                 {(planOptions || []).filter((p) => p.planSerialNumber).map((p) => (
                                     <option key={p.id} value={p.id}>{p.planSerialNumber}</option>
@@ -200,8 +212,14 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
                 )}
                 <td className={tdLabel}>작업유형</td>
                 <td className={tdValue}>
-                    <select onChange={(e) => setValue("workType", e.target.value)} defaultValue=""
-                            className="border border-gray-300 rounded px-2 py-1 text-sm w-full">
+                    <select
+                        value={selectedWorkType}
+                        onChange={(e) => {
+                            setSelectedWorkType(e.target.value);
+                            setValue("workType", e.target.value);
+                        }}
+                        className="border border-gray-300 rounded px-2 py-1 text-sm w-full"
+                    >
                         <option value="" disabled>작업유형 선택</option>
                         {(commonOptions || []).map((c) => (
                             <option key={c.id} value={c.categoryName}>{c.categoryName}</option>
@@ -210,8 +228,14 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
                 </td>
                 <td className={tdLabel}>LOT번호</td>
                 <td className={tdValueLast}>
-                    <Controller control={control} name="lotNumber"
-                                render={({ field }) => <FormInput {...field} />} />
+                    <input
+                        value={selectedLotNumber}
+                        onChange={(e) => {
+                            setSelectedLotNumber(e.target.value);
+                            setValue("lotNumber", e.target.value);
+                        }}
+                        className="border border-gray-300 rounded px-2 py-1 text-sm w-full h-8 bg-gray-50 focus:outline-orange-400"
+                    />
                 </td>
             </tr>
 
@@ -236,16 +260,26 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
 
             {/* 재고품목 / 투입량 / 투입량 단위 */}
             <tr className="border-b border-gray-300">
-                <td className={tdLabel}>재고품목</td>
-                <td className={tdValue}>
-                    <select onChange={(e) => setValue("stockItemId", Number(e.target.value))} defaultValue=""
-                            className="border border-gray-300 rounded px-2 py-1 text-sm w-full">
-                        <option value="" disabled>재고품목 선택</option>
-                        {(stockOptions || []).map((s) => (
-                            <option key={s.id} value={s.id}>{s.itemName} ({s.width}*{s.depth}*{s.height})</option>
-                        ))}
-                    </select>
-                </td>
+                {!isEdit && (
+                    <>
+                        <td className={tdLabel}>재고품목</td>
+                        <td className={tdValue}>
+                            <select
+                                value={selectedStockItemId}
+                                onChange={(e) => {
+                                    setSelectedStockItemId(e.target.value);
+                                    setValue("stockItemId", Number(e.target.value));
+                                }}
+                                className="border border-gray-300 rounded px-2 py-1 text-sm w-full"
+                            >
+                                <option value="" disabled>재고품목 선택</option>
+                                {(stockOptions || []).map((s) => (
+                                    <option key={s.id} value={s.id}>{s.itemName} ({s.width}*{s.depth}*{s.height})</option>
+                                ))}
+                            </select>
+                        </td>
+                    </>
+                )}
                 <td className={tdLabel}>투입량</td>
                 <td className={tdValue}>
                     <Controller control={control} name="productionAmount"
@@ -318,7 +352,8 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
                             {keepFiles.map((file, idx) => (
                                 <div key={file.id} className="flex items-center justify-between bg-green-50 border border-green-200 rounded px-2 py-1">
                                     <span className="text-xs text-green-700">📄 {file.name}</span>
-                                    <button type="button" onClick={() => handleKeepFileRemove(idx)} className="text-red-500 hover:text-red-700 font-bold text-sm">×</button>
+                                    <button type="button" onClick={() => handleKeepFileRemove(idx)}
+                                            className="text-red-500 hover:text-red-700 font-bold text-sm">×</button>
                                 </div>
                             ))}
                         </div>
@@ -328,7 +363,8 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
                             {newFiles.map((file, idx) => (
                                 <div key={idx} className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded px-2 py-1">
                                     <span className="text-xs text-blue-700">{file.name}</span>
-                                    <button type="button" onClick={() => handleNewFileRemove(idx)} className="text-red-500 hover:text-red-700 font-bold text-sm">×</button>
+                                    <button type="button" onClick={() => handleNewFileRemove(idx)}
+                                            className="text-red-500 hover:text-red-700 font-bold text-sm">×</button>
                                 </div>
                             ))}
                         </div>

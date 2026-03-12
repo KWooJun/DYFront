@@ -3,6 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Template from "@/components/layout/template";
 import { ProductionPlanPageProvider } from "./productionPlanPageContext";
 import Buttons from "./_components/buttons";
+import Filter from "./_components/filter";
 
 export default function Layout({
                                    children,
@@ -16,6 +17,7 @@ export default function Layout({
             <Template
                 title="생산관리"
                 subTitle="생산계획"
+                filter={<Filter />}
                 actionButtons={<Buttons />}
             >
                 <Suspense fallback={<Skeleton />}>{children}</Suspense>

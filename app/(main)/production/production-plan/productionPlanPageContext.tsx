@@ -1,33 +1,57 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import {
+    createContext,
+    useContext,
+    useState,
+    Dispatch,
+    SetStateAction,
+} from "react";
 import { ProductionPlanType, ProductionPlanDetailType } from "./types";
 
-type ProductionPlanPageContextType = {
+interface ContextType {
+    clientFilters: any;
+    facetedValues: any;
+    setFacetedValues: Dispatch<SetStateAction<any>>;
+    onSearch: (filterData: any) => void;
     selectedPlan: ProductionPlanType | null;
-    setSelectedPlan: (row: ProductionPlanType | null) => void;
+    setSelectedPlan: Dispatch<SetStateAction<ProductionPlanType | null>>;
     selectedDetail: ProductionPlanDetailType | null;
-    setSelectedDetail: (row: ProductionPlanDetailType | null) => void;
-};
+    setSelectedDetail: Dispatch<SetStateAction<ProductionPlanDetailType | null>>;
+}
 
-const ProductionPlanPageContext = createContext<ProductionPlanPageContextType>({
-    selectedPlan: null,
-    setSelectedPlan: () => {},
-    selectedDetail: null,
-    setSelectedDetail: () => {},
-});
+const Context = createContext<ContextType | null>(null);
 
 export function ProductionPlanPageProvider({ children }: { children: React.ReactNode }) {
     const [selectedPlan, setSelectedPlan] = useState<ProductionPlanType | null>(null);
     const [selectedDetail, setSelectedDetail] = useState<ProductionPlanDetailType | null>(null);
+    const [clientFilters, setClientFilters] = useState({});
+    const [facetedValues, setFacetedValues] = useState({});
+
+    const onSearch = (filterData: any) => {
+        setClientFilters({ ...filterData.client });
+        setSelectedPlan(null);
+        setSelectedDetail(null);
+    };
 
     return (
-        <ProductionPlanPageContext.Provider value={{ selectedPlan, setSelectedPlan, selectedDetail, setSelectedDetail }}>
+        <Context.Provider value={{
+            clientFilters,
+            facetedValues,
+            setFacetedValues,
+            onSearch,
+            selectedPlan,
+            setSelectedPlan,
+            selectedDetail,
+            setSelectedDetail,
+        }}>
             {children}
-        </ProductionPlanPageContext.Provider>
+        </Context.Provider>
     );
 }
 
 export function useProductionPlanPage() {
-    return useContext(ProductionPlanPageContext);
+    const context = useContext(Context);
+    if (!context) throw new Error("useProductionPlanPage must be used within a ProductionPlanPageProvider");
+    return context;
 }

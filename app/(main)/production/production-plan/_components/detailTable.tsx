@@ -17,6 +17,11 @@ export default function DetailTable() {
     const { floor } = useHeight(300);
 
     const columns = [
+        {
+            accessorKey: "createdAt",
+            header: "등록일자",
+            cell: ({ getValue }: any) => getValue()?.split(" ")[0] ?? "-",
+        },
         { accessorKey: "productName", header: "제품명" },
         { accessorKey: "materialsName", header: "원자재" },
         {

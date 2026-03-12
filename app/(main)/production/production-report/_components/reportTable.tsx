@@ -5,26 +5,43 @@ import { fetcher } from "@/libs/fetcher";
 import useSWR from "swr";
 import { ProductionReportType } from "../types";
 import { useProductionReportPage } from "../productionReportPageContext";
-import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 import Buttons from "./buttons";
 import { useHeight } from "@/hooks/useHeight";
 
 export default function ReportTable() {
     const { floor } = useHeight(300);
-    const { selectedReport, setSelectedReport } = useProductionReportPage();
-    const router = useRouter();
+    const { selectedReport, setSelectedReport, clientFilters } = useProductionReportPage();
 
     const { data } = useSWR<ProductionReportType[]>(
         "/api/production/production-report",
         fetcher.get,
     );
 
+    const filteredData = (data ?? []).filter((item) => {
+        const { startDate: startFrom, endDate: startTo } = clientFilters.workStartDate || {};
+        const { startDate: endFrom, endDate: endTo } = clientFilters.workEndDate || {};
+
+        const itemStart = item.workStartDate?.slice(0, 10);
+        const itemEnd = item.workEndDate?.slice(0, 10);
+
+        const matchStartDate =
+            (!startFrom || !itemStart || itemStart >= startFrom) &&
+            (!startTo || !itemStart || itemStart <= startTo);
+
+        const matchEndDate =
+            (!endFrom || !itemEnd || itemEnd >= endFrom) &&
+            (!endTo || !itemEnd || itemEnd <= endTo);
+
+        const matchWorkType = !clientFilters.workType || item.workType === clientFilters.workType;
+        const matchProductName = !clientFilters.productName || item.productName?.includes(clientFilters.productName);
+
+        return matchStartDate && matchEndDate && matchWorkType && matchProductName;
+    });
+
     const columns: ColumnDef<ProductionReportType>[] = [
-        { accessorKey: "createdAt", header: "등록일자", size: 100,
-            cell: ({ getValue }) => (getValue() as string)?.split(" ")[0] ?? "-" },
         { accessorKey: "workSerialNumber", header: "작업번호", size: 130 },
-        { accessorKey: "productName", header: "제품명", size: 120,
+        { accessorKey: "productName", header: "품명", size: 120,
             cell: ({ getValue }) => getValue() ?? "-" },
         { accessorKey: "width", header: "규격", size: 100,
             cell: ({ row }) => `${row.original.width}*${row.original.depth}*${row.original.height}` },
@@ -65,20 +82,49 @@ export default function ReportTable() {
             }},
         { accessorKey: "note", header: "비고", size: 100,
             cell: ({ getValue }) => getValue() ?? "-" },
+        {
+            accessorKey: "fileNames",
+            header: "첨부파일",
+            size: 150,
+            cell: ({ row }) => {
+                const fileNames: string[] = row.original.fileNames
+                    ? row.original.fileNames.toString().split(",")
+                    : [];
+                const fileIds: string[] = row.original.fileIds
+                    ? row.original.fileIds.toString().split(",")
+                    : [];
+                if (!fileNames.length || !fileNames[0]) return "-";
+                return (
+                    <div className="flex flex-col gap-1">
+                        {fileNames.map((name, idx) => (
+                            <a
+                            key={idx}
+                            href={`/api/production/production-report/file/download?id=${fileIds[idx]}`}
+                            className="text-blue-500 hover:underline text-xs"
+                            download
+                            onClick={(e) => e.stopPropagation()}
+                            >
+                            {name}
+                            </a>
+                            ))}
+                    </div>
+                );
+            }
+        },
     ];
 
-    return (
-        <div className="flex flex-col h-full">
-            <Buttons />
-            <MainTable
-                data={data ?? []}
-                columns={columns}
-                pageSize={floor}
-                selectedRowId={selectedReport?.id}
-                onRowClick={(row: ProductionReportType) => {
-                    setSelectedReport(row);
-                }}
-            />
-        </div>
-    );
+return (
+    <div className="flex flex-col h-full">
+        <Buttons />
+        <MainTable
+            data={filteredData}
+            columns={columns}
+            pageSize={floor}
+            selectedRowId={selectedReport?.id}
+            onRowClick={(row: ProductionReportType) => {
+                setSelectedReport(row);
+            }}
+        />
+    </div>
+);
 }
