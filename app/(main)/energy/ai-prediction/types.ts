@@ -11,7 +11,8 @@ export const machineSchema = z.object({
     unit: z.string().optional(),
     installLocation: z.string().optional(),
     asCompany: z.string().optional(),
-    note: z.string().optional(),
+    note: z.string({ required_error: "비고" })
+        .min(1, "비고"),
     fileName: z.string().optional(),
     files: z.array(z.object({
         fileId: z.number().nullable(),

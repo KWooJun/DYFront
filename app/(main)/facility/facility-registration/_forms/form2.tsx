@@ -32,6 +32,21 @@ function DateTimeInput({ name, control }: { name: string; control: Control<any> 
     );
 }
 
+function ProcessNameSelect({ control }: { control: Control<any> }) {
+    const { field } = useController({ control, name: "processName" });
+    return (
+        <select
+            {...field}
+            value={field.value ?? ""}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        >
+            <option value="">선택</option>
+            <option value="CNC 가동기">CNC 가동기</option>
+            <option value="사출기">사출기</option>
+        </select>
+    );
+}
+
 export default function Form1({ control, setValue }: FormProps) {
     const { field: categoryField } = useController({ control, name: "failureCategory" });
     const { field: machineIdField } = useController({ control, name: "machineId" });
@@ -56,15 +71,7 @@ export default function Form1({ control, setValue }: FormProps) {
                     {
                         name: "processName",
                         label: "공정명",
-                        children: (
-                            <select
-                                {...control.register("processName")}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            >
-                                <option value="CNC 가동기">CNC 가동기</option>
-                                <option value="사출기">사출기</option>
-                            </select>
-                        ),
+                        children: <ProcessNameSelect control={control} />,
                     },
                 ]}
             />

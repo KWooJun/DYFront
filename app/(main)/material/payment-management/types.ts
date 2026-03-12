@@ -7,9 +7,12 @@ export const inoutSchema = z.object({
     spec: z.string().optional(),
     unit: z.string().optional(),
     stockAmount: z.coerce.number().optional(),
-    stockUnit: z.string().optional(),
+    stockUnit: z.preprocess((val) => val ?? "", z.string().min(1, "단위")),
     unitAmount: z.coerce.number().optional(),
-    minimumAmount: z.coerce.number().optional(),
+    minimumAmount: z.preprocess(
+        (val) => (val === "" || val === null || val === undefined ? null : Number(val)),
+        z.number().nullable().refine((val) => val !== null, "최소수량")
+    ),
     note: z.string().optional(),
 });
 

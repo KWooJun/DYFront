@@ -16,7 +16,7 @@ export const qualityAnalysisSchema = z.object({
     inspectionWeight: z.coerce.number().optional(),
     inspectionVisual: z.string().optional(),
     analysisResults: z.string().optional(),
-    analysisNote: z.string().optional(),
+    analysisNote: z.string({ required_error: "비고" }).min(1, "비고"),
 });
 
 export type QualityAnalysisType = z.infer<typeof qualityAnalysisSchema>;
