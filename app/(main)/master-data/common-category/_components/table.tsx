@@ -7,8 +7,11 @@ import useSWR from "swr";
 import { useCommonCategoryPage } from "../commonCategoryPageContext";
 import { CommonCategoryType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
+import {InOutType} from "@/app/(main)/pop/receiving-shipment/types";
+import { useRouter } from "next/navigation";
 
 export default function Table() {
+    const router = useRouter();
     const { selectedRow, setSelectedRow } = useCommonCategoryPage();
     const { data, isLoading } = useSWR<CommonCategoryType[]>(
         "/api/master-data/common-category",
@@ -41,6 +44,12 @@ export default function Table() {
     // 선택된 행이 없으면 테이블 숨김
     if (!selectedRow) return null;
 
+    const handleRowDoubleClick = (row: InOutType) => {
+        if (row.id) {
+            router.push(`/master-data/common-category/edit/${row.id}`);
+        }
+    };
+
     return (
         <div className="relative flex-1">
             {isLoading && <Spinner />}
@@ -48,8 +57,9 @@ export default function Table() {
                 data={childRows}
                 onRowClick={(row: CommonCategoryType) => setSelectedRow(row)}
                 selectedRowId={selectedRow?.id}
+                onRowDoubleClick={handleRowDoubleClick}
                 columns={columns}
-                pageSize={floor}
+                fitDataRows
             />
         </div>
     );

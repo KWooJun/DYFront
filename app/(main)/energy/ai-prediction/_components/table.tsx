@@ -74,7 +74,7 @@ export default function Table() {
 
     const handleRowDoubleClick = (row: MachineFailureType) => {
         if (row.id) {
-            router.push(`/facility/facility-registration/edit/${row.id}`);
+            router.push(`/energy/ai-prediction/edit/${row.id}`);
         }
     };
 

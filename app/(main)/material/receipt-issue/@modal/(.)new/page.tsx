@@ -63,7 +63,7 @@ export default function NewModal() {
   };
 
   return (
-      <MyModal isOpen={true} onClose={handleClose} title="원자재 입/출고 등록">
+      <MyModal isOpen={true} onClose={handleClose} title="원자재 입고/출고 등록">
         <form onSubmit={handleSubmit(onSubmit, onError)}>
           <Form control={control} setValue={setValue} />
           <span className="flex justify-end mt-4">

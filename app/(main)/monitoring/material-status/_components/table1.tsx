@@ -74,7 +74,7 @@ export default function Table() {
                 selectedRowId={selectedRow?.id}
                 filters={clientFilters}
                 onFacetedValues={setFacetedValues}
-                pageSize={25}
+                fitDataRows
             />
         </div>
     );

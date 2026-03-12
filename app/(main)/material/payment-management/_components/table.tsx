@@ -102,11 +102,11 @@ export default function Table() {
                 columns={columns}
                 data={data || []}
                 onRowClick={handleRowClick}
-                // onRowDoubleClick={handleRowDoubleClick}
+                onRowDoubleClick={handleRowDoubleClick}
                 selectedRowId={selectedRow?.id}
                 filters={clientFilters}
                 onFacetedValues={setFacetedValues}
-                pageSize={25}
+                fitDataRows
             />
         </div>
     );

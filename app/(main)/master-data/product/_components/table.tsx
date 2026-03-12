@@ -7,8 +7,11 @@ import useSWR from "swr";
 import { useProductPage } from "../productPageContext";
 import { ProductType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
+import {InOutType} from "@/app/(main)/pop/receiving-shipment/types";
+import { useRouter } from "next/navigation";
 
 export default function Table() {
+  const router = useRouter();
   const { selectedRow, setSelectedRow, clientFilters } = useProductPage();
   const { data, isLoading } = useSWR<ProductType[]>(
       "/api/master-data/product",
@@ -43,6 +46,12 @@ export default function Table() {
     { accessorKey: "note", header: "비고" },
   ];
 
+  const handleRowDoubleClick = (row: InOutType) => {
+    if (row.id) {
+      router.push(`/master-data/product/edit/${row.id}`);
+    }
+  };
+
   return (
       <div className="relative flex-1">
         {isLoading && <Spinner />}
@@ -50,8 +59,9 @@ export default function Table() {
             data={filteredData}
             onRowClick={(row: ProductType) => setSelectedRow(row)}
             selectedRowId={selectedRow?.id}
+            onRowDoubleClick={handleRowDoubleClick}
             columns={columns}
-            pageSize={floor}
+            fitDataRows
         />
       </div>
   );

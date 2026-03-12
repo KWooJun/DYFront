@@ -1,10 +1,12 @@
 import { flexRender } from "@tanstack/react-table";
+import React, { Fragment } from "react";
 
 export const TableBody = ({
   table,
   isAdd,
   selectedRowId,
   onRowClick,
+  onRowDoubleClick,
   emptyRowColumnCount,
   pageSize,
   showSummary = false, // 합계 행 표시 여부
@@ -142,23 +144,28 @@ export const TableBody = ({
           return (
             <>
               <tr
-                key={row.id}
-                ref={isTriggerRow ? triggerRowRef : null}
-                className={`border-b border-gray-200 ${
-                  !isSelected ? "group hover:bg-gray-50" : ""
-                } transition-colors h-6.25
-                ${onRowClick ? "cursor-pointer" : ""}
-                ${isSelected ? "bg-orange-100" : ""}
-                ${row.depth > 0 ? "bg-gray-25" : ""}
-              `}
-                onClick={
-                  onRowClick
-                    ? () => {
-                        console.log("행선택", row.original);
-                        onRowClick(row.original);
-                      }
-                    : undefined
-                }
+                  key={row.id}
+                  ref={isTriggerRow ? triggerRowRef : null}
+                  className={`border-b border-gray-200 ${
+                      !isSelected ? "group hover:bg-gray-50" : ""
+                  } transition-colors h-6.25
+                    ${onRowClick ? "cursor-pointer" : ""}
+                    ${isSelected ? "bg-orange-100" : ""}
+                    ${row.depth > 0 ? "bg-gray-25" : ""}
+                    `}
+                  onClick={
+                    onRowClick
+                        ? () => {
+                          console.log("행선택", row.original);
+                          onRowClick(row.original);
+                        }
+                        : undefined
+                  }
+                  onDoubleClick={
+                    onRowDoubleClick
+                        ? () => onRowDoubleClick(row.original)
+                        : undefined
+                  }
               >
                 {row
                   .getVisibleCells()
