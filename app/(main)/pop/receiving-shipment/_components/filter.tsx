@@ -9,10 +9,10 @@ export default function Filter() {
     const filterOptions = useMemo(() => {
         return [
             {
-                id: "inoutDate",
+                id: "period",
                 label: "날짜",
-                type: "date",
-                filterType: "client",
+                type: "period",
+                filterType: "server",
             },
             {
                 id: "stockInOut",

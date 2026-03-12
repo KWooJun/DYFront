@@ -51,6 +51,7 @@ function PassFailSelect({ name, control }: { name: string; control: Control<any>
             onChange={(e) => field.onChange(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
+            <option value="선택">선택</option>
             <option value="합격">합격</option>
             <option value="불합격">불합격</option>
         </select>

@@ -10,9 +10,15 @@ export default function Filter() {
         return [
             {
                 id: "stockCategory",
-                label: "구분",
-                type: "input",
+                label: "자재구분",
+                type: "select",
                 filterType: "client",
+                options: [
+                    { label: "원자재", value: "원자재" },
+                    { label: "부자재", value: "부자재" },
+                    { label: "기타자재", value: "기타자재" },
+                    { label: "완제품", value: "완제품" },
+                ],
             },
             {
                 id: "itemName",

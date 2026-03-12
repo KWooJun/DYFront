@@ -7,6 +7,7 @@ import Spinner from "@/components/ui/spinners";
 import { usePage } from "../context";
 import { InOutType } from "../types";
 import { useRouter } from "next/navigation";
+import {useMemo} from "react";
 
 export default function Table() {
     const router = useRouter();
@@ -16,8 +17,22 @@ export default function Table() {
         fetcher.get,
     );
 
-    const { selectedRow, setSelectedRow, clientFilters, setFacetedValues } =
-        usePage();
+    const { selectedRow, setSelectedRow, clientFilters, setFacetedValues, startDate, endDate } = usePage();
+
+    const filteredData = useMemo(() => {
+        console.log("data sample:", data?.[0]);
+        console.log("startDate:", startDate, "endDate:", endDate);
+        console.log("clientFilters:", clientFilters);
+
+        return (data || []).filter(item => {
+            const { stockInOut, itemName } = clientFilters as any;
+            if (stockInOut && item.stockInOut !== stockInOut) return false;
+            if (itemName && !item.itemName?.includes(itemName)) return false;
+            if (startDate && item.inoutDate < startDate) return false;
+            if (endDate && item.inoutDate > endDate) return false;
+            return true;
+        });
+    }, [data, clientFilters, startDate, endDate]);
 
     const columns = [
         {
@@ -93,7 +108,7 @@ export default function Table() {
             {isLoading && <Spinner />}
             <MainTable
                 columns={columns}
-                data={data || []}
+                data={filteredData}
                 onRowClick={handleRowClick}
                 // onRowDoubleClick={handleRowDoubleClick}
                 selectedRowId={selectedRow?.id}

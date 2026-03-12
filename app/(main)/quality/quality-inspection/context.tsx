@@ -17,6 +17,8 @@ interface ContextType {
     setSelectedRow: Dispatch<SetStateAction<any>>;
     selectedMachine: any;
     setSelectedMachine: Dispatch<SetStateAction<any>>;
+    startDate: string;
+    endDate: string;
 }
 
 const Context = createContext<ContextType | null>(null);
@@ -30,11 +32,15 @@ export function PageProvider({
     const [clientFilters, setClientFilters] = useState({});
     const [facetedValues, setFacetedValues] = useState({});
     const [selectedMachine, setSelectedMachine] = useState<any>(null);
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
 
     const onSearch = (filterData: any) => {
         const clientData = { ...filterData.client };
+        const { period } = filterData.server || {};
+        if (period?.startDate) setStartDate(period.startDate);
+        if (period?.endDate) setEndDate(period.endDate);
         setClientFilters(clientData);
-        setSelectedMachine(null);
     };
 
     const value = {
@@ -46,6 +52,8 @@ export function PageProvider({
         setSelectedRow,
         selectedMachine,
         setSelectedMachine,
+        startDate,
+        endDate,
     };
 
     return (

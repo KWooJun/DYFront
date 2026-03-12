@@ -90,14 +90,7 @@ function StockCategorySelect({ control, setValue }: { control: Control<any>; set
 
 function ItemNameSelect({ control, setValue }: { control: Control<any>; setValue: UseFormSetValue<any> }) {
     const { field } = useController({ name: "itemName", control });
-    const stockCategory = useWatch({ control, name: "stockCategory" });
-
-    const { data: items } = useSWR<ItemInfoType[]>(
-        stockCategory
-            ? `/api/material/stock-management/stockCategory/${encodeURIComponent(stockCategory)}`
-            : null,
-        fetcher.get
-    );
+    const { data: items } = useSWR<ItemInfoType[]>("/api/pop/receiving-shipment/info2", fetcher.get);
 
     const uniqueNames = Array.from(new Set(items?.map((i) => i.itemName) ?? []));
 
@@ -111,7 +104,6 @@ function ItemNameSelect({ control, setValue }: { control: Control<any>; setValue
                 setValue("stockUnit", "");
             }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={!stockCategory}
         >
             <option value="">선택</option>
             {uniqueNames.map((name) => (

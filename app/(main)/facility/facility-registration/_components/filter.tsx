@@ -22,9 +22,13 @@ export default function Filter() {
             },
             {
                 id: "purchaseYear",
-                label: "구입년도",
-                type: "input",
+                label: "구입연도",
+                type: "select",
                 filterType: "client",
+                options: Array.from(
+                    { length: new Date().getFullYear() - 2020 + 1 },
+                    (_, i) => ({ label: `${2020 + i}년`, value: String(2020 + i) })
+                ),
             },
             {
                 id: "installLocation",

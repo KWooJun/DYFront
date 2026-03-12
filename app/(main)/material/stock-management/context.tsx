@@ -15,24 +15,34 @@ interface ContextType {
     onSearch: (filterData: any) => void;
     selectedRow: any;
     setSelectedRow: Dispatch<SetStateAction<any>>;
+    startDate: string;
+    endDate: string;
 }
 
 const Context = createContext<ContextType | null>(null);
 
-export function PageProvider({
-                                           children,
-                                       }: {
-    children: React.ReactNode;
-}) {
+export function PageProvider({ children }: { children: React.ReactNode }) {
     const [selectedRow, setSelectedRow] = useState({});
     const [clientFilters, setClientFilters] = useState({});
     const [facetedValues, setFacetedValues] = useState({});
-
-    const [rawData, setRawData] = useState<any[]>([]);
-    const [filteredData, setFilteredData] = useState<any[]>([]);
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
 
     const onSearch = (filterData: any) => {
         const clientData = { ...filterData.client };
+        const { period } = filterData.server || {};
+
+        if (period?.startDate !== undefined) {
+            setStartDate(period.startDate || "");
+        }
+        if (period?.endDate !== undefined) {
+            setEndDate(period.endDate || "");
+        }
+        if (!filterData.server?.period) {
+            setStartDate("");
+            setEndDate("");
+        }
+
         setClientFilters(clientData);
     };
 
@@ -43,6 +53,8 @@ export function PageProvider({
         onSearch,
         selectedRow,
         setSelectedRow,
+        startDate,
+        endDate,
     };
 
     return (
@@ -55,9 +67,7 @@ export function PageProvider({
 export function usePage() {
     const context = useContext(Context);
     if (!context) {
-        throw new Error(
-            "usePage must be used within a PageProvider"
-        );
+        throw new Error("usePage must be used within a PageProvider");
     }
     return context;
 }

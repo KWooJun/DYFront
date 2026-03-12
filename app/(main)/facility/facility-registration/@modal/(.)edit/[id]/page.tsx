@@ -98,7 +98,7 @@ export default function EditModal() {
 
             const submitData = { ...data, fileIds: allFileIds, keepFileIds };
 
-            const result = await fetcher.put("/api/facility/facility-registration", submitData);
+            const result = await fetcher.post("/api/facility/facility-registration", submitData);
             console.log("설비 수정 성공:", result);
             setSelectedRow(result);
 
