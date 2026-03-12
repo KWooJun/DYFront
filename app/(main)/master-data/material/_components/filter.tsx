@@ -17,6 +17,7 @@ export default function Filter() {
         { label: "전체", value: "" },
         { label: "원자재", value: "원자재" },
         { label: "부자재", value: "부자재" },
+        { label: "기타자재", value: "기타자재" },
       ],
     },
     {

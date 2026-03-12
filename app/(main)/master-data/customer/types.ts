@@ -3,7 +3,7 @@ import { z } from "zod";
 export const CustomerSchema = z.object({
   id: z.number().optional(),
   category: z.string().min(1, "구분은 필수입니다."),
-  code: z.coerce.number().optional(),
+  code: z.string().optional(),
   contractorName: z.string().min(1, "거래처명은 필수입니다."),
   bossName: z.string().optional(),
   phone: z.string().optional(),

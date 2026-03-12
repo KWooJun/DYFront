@@ -21,7 +21,7 @@ export default function Form2() {
     const { control, handleSubmit, reset } = useForm<CustomerType>({
         defaultValues: {
             category: selectedRow?.category ?? "",
-            code: selectedRow?.code ?? 0,
+            code: selectedRow?.code ?? "",
             contractorName: selectedRow?.contractorName ?? "",
             bossName: selectedRow?.bossName ?? "",
             phone: selectedRow?.phone ?? "",
@@ -98,7 +98,7 @@ export default function Form2() {
             <FormRowController
                 control={control}
                 fields={[
-                    { name: "code", label: "사업자번호", children: <FormInput type="number" /> },
+                    { name: "code", label: "사업자번호", children: <FormInput /> },
                     { name: "bossName", label: "대표자명", children: <FormInput /> },
                     { name: "phone", label: "전화번호", children: <FormInput /> },
                 ]}
