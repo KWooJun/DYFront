@@ -1,0 +1,27 @@
+"use client";
+
+import { Control, UseFormSetValue } from "react-hook-form";
+import { FormTable, FormRowController, FormInput } from "@/components/ui/form";
+
+interface FormProps {
+    control: Control<any>;
+    setValue: UseFormSetValue<any>;
+}
+
+export default function Form1({ control }: FormProps) {
+
+    return (
+        <FormTable noForm>
+            <FormRowController
+                control={control}
+                fields={[
+                    {
+                        name: "note",
+                        label: "비고",
+                        children: <FormInput />,
+                    },
+                ]}
+            />
+        </FormTable>
+    );
+}
