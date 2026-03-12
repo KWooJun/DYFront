@@ -40,7 +40,7 @@ export default function EditModal() {
             sopCode: selectedRow.sopCode || "",
             sopName: selectedRow.sopName || "",
             version: selectedRow.version || "",
-            isUsed: selectedRow.isUsed || true,
+            isUsed: selectedRow.isUsed ?? true,
             note: selectedRow.note || "",
             files: selectedRow.fileIds ? initialFiles : [],
         },

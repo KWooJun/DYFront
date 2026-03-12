@@ -10,8 +10,17 @@ import { mutate } from "swr";
 import { useRouter } from "next/navigation";
 import { useRawMaterialPage } from "../rawMaterialPageContext";
 import { useEffect } from "react";
+import MySelect from "@/components/ui/input/mySelect";
+import useSWR from "swr";
+
 
 export default function Form2() {
+
+    const { data: materialNameData } = useSWR<{ id: number; materialName: string }[]>(
+        "/api/master-data/material/material-name",
+        fetcher.get,
+    );
+
     const { validate } = useValidation();
     const { showSuccess, showError } = useAlert();
     const { selectedRow, setSelectedRow } = useRawMaterialPage();
@@ -87,8 +96,33 @@ export default function Form2() {
             <FormRowController
                 control={control}
                 fields={[
-                    { name: "category", label: "카테고리", children: <FormInput /> },
-                    { name: "materialsName", label: "자재명", children: <FormInput /> },
+                    {
+                        name: "category",
+                        label: "카테고리",
+                        children: (
+                            <MySelect
+                                size="small"
+                                options={[
+                                    { label: "원자재", value: "원자재" },
+                                    { label: "부자재", value: "부자재" },
+                                    { label: "기타자재", value: "기타자재" },
+                                ]}
+                            />
+                        ),
+                    },
+                    {
+                        name: "materialsName",
+                        label: "자재명",
+                        children: (
+                            <MySelect
+                                size="small"
+                                options={(materialNameData || []).map((m) => ({
+                                    label: m.materialName,
+                                    value: m.materialName,
+                                }))}
+                            />
+                        ),
+                    },
                     { name: "width", label: "가로", children: <FormInput type="number" /> },
                     { name: "depth", label: "세로", children: <FormInput type="number" /> },
                 ]}
