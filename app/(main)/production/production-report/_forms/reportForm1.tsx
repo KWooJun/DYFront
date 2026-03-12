@@ -187,6 +187,7 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
     const tdLabel = "h-10 w-24 p-2 border-r border-gray-300 bg-blue-100 text-gray-500 font-semibold text-sm";
     const tdValue = "h-10 p-2 border-r border-gray-300";
     const tdValueLast = "h-10 p-2";
+    const tdLabelReadOnly = "h-10 w-24 p-2 border-r border-gray-300 bg-gray-100 text-gray-500 font-semibold text-sm";
 
     return (
         <FormTable onSubmit={handleSubmit(onSubmit)}>
@@ -244,17 +245,26 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
                 <td className={tdLabel}>가로</td>
                 <td className={tdValue}>
                     <Controller control={control} name="width"
-                                render={({ field }) => <FormInput type="number" {...field} />} />
+                                render={({ field }) => (
+                                    <input {...field} type="number" readOnly
+                                           className="border border-gray-300 rounded px-2 py-1 text-sm w-full h-8 bg-gray-200 cursor-not-allowed" />
+                                )} />
                 </td>
                 <td className={tdLabel}>세로</td>
                 <td className={tdValue}>
                     <Controller control={control} name="depth"
-                                render={({ field }) => <FormInput type="number" {...field} />} />
+                                render={({ field }) => (
+                                    <input {...field} type="number" readOnly
+                                           className="border border-gray-300 rounded px-2 py-1 text-sm w-full h-8 bg-gray-200 cursor-not-allowed" />
+                                )} />
                 </td>
                 <td className={tdLabel}>높이</td>
                 <td className={tdValueLast}>
                     <Controller control={control} name="height"
-                                render={({ field }) => <FormInput type="number" {...field} />} />
+                                render={({ field }) => (
+                                    <input {...field} type="number" readOnly
+                                           className="border border-gray-300 rounded px-2 py-1 text-sm w-full h-8 bg-gray-200 cursor-not-allowed" />
+                                )} />
                 </td>
             </tr>
 
