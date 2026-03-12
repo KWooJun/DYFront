@@ -7,8 +7,12 @@ import useSWR from "swr";
 import { useProductionPlanPage } from "../productionPlanPageContext";
 import { ProductionPlanDetailType } from "../types";
 import { useHeight } from "@/hooks/useHeight";
+import {InOutType} from "@/app/(main)/pop/receiving-shipment/types";
+import { useRouter } from "next/navigation";
 
 export default function DetailTable() {
+    const router = useRouter();
+
     const { selectedPlan, selectedDetail, setSelectedDetail } = useProductionPlanPage();
     const { data, isLoading } = useSWR<ProductionPlanDetailType[]>(
         selectedPlan ? `/api/production/production-plan/detail?productionPlanId=${selectedPlan.id}` : null,
@@ -37,6 +41,12 @@ export default function DetailTable() {
 
     if (!selectedPlan) return null;
 
+    const handleRowDoubleClick = (row: InOutType) => {
+        if (row.id) {
+            router.push(`/production/production-plan/edit/${row.id}`);
+        }
+    };
+
     return (
         <div className="relative">
             {isLoading && <Spinner />}
@@ -44,8 +54,9 @@ export default function DetailTable() {
                 data={data || []}
                 onRowClick={(row: ProductionPlanDetailType) => setSelectedDetail(row)}
                 selectedRowId={selectedDetail?.id}
+                onRowDoubleClick={handleRowDoubleClick}
                 columns={columns}
-                pageSize={floor}
+                fitDataRows
             />
         </div>
     );

@@ -8,8 +8,11 @@ import { useProductionReportPage } from "../productionReportPageContext";
 import { ColumnDef } from "@tanstack/react-table";
 import Buttons from "./buttons";
 import { useHeight } from "@/hooks/useHeight";
+import {InOutType} from "@/app/(main)/pop/receiving-shipment/types";
+import { useRouter } from "next/navigation";
 
 export default function ReportTable() {
+    const router = useRouter();
     const { floor } = useHeight(300);
     const { selectedReport, setSelectedReport, clientFilters } = useProductionReportPage();
 
@@ -113,14 +116,21 @@ export default function ReportTable() {
         },
     ];
 
+    const handleRowDoubleClick = (row: InOutType) => {
+        if (row.id) {
+            router.push(`/production/production-report/edit/${row.id}`);
+        }
+    };
+
 return (
     <div className="flex flex-col h-full">
         <Buttons />
         <MainTable
             data={filteredData}
             columns={columns}
-            pageSize={floor}
+            fitDataRows
             selectedRowId={selectedReport?.id}
+            onRowDoubleClick={handleRowDoubleClick}
             onRowClick={(row: ProductionReportType) => {
                 setSelectedReport(row);
             }}

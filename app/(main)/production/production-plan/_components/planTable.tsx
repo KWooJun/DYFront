@@ -86,7 +86,7 @@ return (
             }}
             selectedRowId={selectedPlan?.id}
             columns={columns}
-            pageSize={floor}
+            fitDataRows
         />
     </div>
 );

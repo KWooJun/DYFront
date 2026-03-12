@@ -117,7 +117,7 @@ export default function Table() {
 
     const handleRowDoubleClick = (row: InOutType) => {
         if (row.id) {
-            router.push(`/material/receipt-issue/edit/${row.id}`);
+            router.push(`/material/stock-management/edit/${row.id}`);
         }
     };
 
@@ -128,11 +128,11 @@ export default function Table() {
                 columns={columns}
                 data={filteredData}
                 onRowClick={handleRowClick}
-                // onRowDoubleClick={handleRowDoubleClick}
+                onRowDoubleClick={handleRowDoubleClick}
                 selectedRowId={selectedRow?.id}
                 filters={clientFilters}
                 onFacetedValues={setFacetedValues}
-                pageSize={25}
+                fitDataRows
             />
         </div>
     );
