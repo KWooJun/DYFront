@@ -11,6 +11,36 @@ import { useRouter } from "next/navigation";
 import { useProductionReportPage } from "../productionReportPageContext";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
+// 상단 import 추가
+import DatePicker from "react-datepicker";
+import { ko } from "date-fns/locale";
+import "react-datepicker/dist/react-datepicker.css";
+import { useController } from "react-hook-form";
+
+// DateTimePicker 컴포넌트 추가 (Form1에서 그대로 가져오기)
+function DateTimePicker({ name, control }: { name: string; control: Control<any> }) {
+    const { field } = useController({ name, control });
+
+    return (
+        <div className="w-full">
+            <DatePicker
+                selected={field.value ? new Date(field.value) : null}
+                onChange={(date) => {
+                    field.onChange(date ? date.toISOString() : "");
+                }}
+                showTimeSelect
+                timeFormat="HH:mm"
+                timeIntervals={10}
+                dateFormat="yyyy-MM-dd HH:mm"
+                locale={ko}
+                placeholderText="날짜 선택"
+                popperPlacement="bottom-start"
+                wrapperClassName="w-full"
+                className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-orange-400"
+            />
+        </div>
+    );
+}
 
 interface ReportForm1Props {
     isEdit?: boolean;
@@ -333,13 +363,11 @@ export default function ReportForm1({ isEdit = false }: ReportForm1Props) {
             <tr className="border-b border-gray-300">
                 <td className={tdLabel}>작업시작일</td>
                 <td className={tdValue}>
-                    <Controller control={control} name="workStartDate"
-                                render={({ field }) => <FormInput type="datetime-local" {...field} />} />
+                    <DateTimePicker name="workStartDate" control={control} />
                 </td>
                 <td className={tdLabel}>작업종료일</td>
                 <td className={tdValue}>
-                    <Controller control={control} name="workEndDate"
-                                render={({ field }) => <FormInput type="datetime-local" {...field} />} />
+                    <DateTimePicker name="workEndDate" control={control} />
                 </td>
                 <td className={tdLabel}>비고</td>
                 <td className={tdValueLast}>
