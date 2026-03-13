@@ -23,8 +23,8 @@ export default function Template({
     <MainLayout direction="column" gap={gap}>
       <Title title={title} subTitle={subTitle} />
       {filter}
-      <MainLayout direction="column" gap={2} className="flex-1">
-        {actionButtons}
+      <MainLayout direction="column" gap={2} className="flex-1" wrap={false}>
+        <div className="flex-shrink-0">{actionButtons}</div>
         {children}
       </MainLayout>
     </MainLayout>
